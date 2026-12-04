@@ -1,1303 +1,482 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en" data-theme="obsidian">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TypeFlow • Minimalist Typing Speed Test</title>
-  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
-  <style>
-    @import url('https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap');
-
-    :root {
-      --bg-color: #323437;
-      --sub-color: #646669;
-      --sub-alt-color: #2c2e31;
-      --text-color: #d1d0c5;
-      --main-color: #e2b714;
-      --error-color: #ca4754;
-      --error-extra-color: #7e2a33;
-      --line-height: 40px;
-    }
-
-    body {
-      background-color: var(--bg-color);
-      color: var(--text-color);
-      font-family: 'Roboto Mono', Menlo, Consolas, Monaco, monospace;
-      user-select: none;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    /* Smooth focus/fade transitions */
-    .fade-during-test {
-      transition: opacity 0.3s ease, filter 0.3s ease, transform 0.3s ease;
-    }
-
-    .is-typing .fade-during-test {
-      opacity: 0 !important;
-      pointer-events: none !important;
-      filter: blur(2px);
-      transform: translateY(-4px);
-    }
-
-    /* Words container and 3-line scroll view */
-    #words-container {
-      height: 120px; /* exactly 3 lines at 40px line-height */
-      overflow: hidden;
-      position: relative;
-      line-height: var(--line-height);
-      font-size: 1.55rem;
-      font-weight: 400;
-    }
-
-    #words-wrapper {
-      transition: transform 0.18s cubic-bezier(0.25, 1, 0.5, 1);
-      display: flex;
-      flex-wrap: wrap;
-      align-content: flex-start;
-      position: relative;
-    }
-
-    .word {
-      display: inline-flex;
-      margin: 0 7px;
-      position: relative;
-      letter-spacing: 0.02em;
-    }
-
-    .letter {
-      color: var(--sub-color);
-      transition: color 0.08s ease;
-      position: relative;
-    }
-
-    .letter.correct {
-      color: var(--text-color);
-    }
-
-    .letter.incorrect {
-      color: var(--error-color);
-    }
-
-    .letter.extra {
-      color: var(--error-extra-color);
-      opacity: 0.9;
-    }
-
-    .word.has-error {
-      border-bottom: 2px dashed var(--error-color);
-    }
-
-    /* Smooth Gliding Caret */
-    #caret {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 2.5px;
-      height: 28px;
-      background-color: var(--main-color);
-      border-radius: 2px;
-      pointer-events: none;
-      z-index: 20;
-      box-shadow: 0 0 8px rgba(226, 183, 20, 0.4);
-      transition: transform 0.09s cubic-bezier(0.2, 0.9, 0.3, 1), height 0.1s ease;
-      will-change: transform;
-    }
-
-    @keyframes caretBlink {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0; }
-    }
-
-    .caret-blink {
-      animation: caretBlink 1.05s infinite ease-in-out;
-    }
-
-    /* Click to focus overlay */
-    #focus-overlay {
-      position: absolute;
-      inset: 0;
-      background: rgba(50, 52, 55, 0.88);
-      backdrop-filter: blur(4px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 50;
-      cursor: pointer;
-      border-radius: 12px;
-      transition: opacity 0.2s ease, visibility 0.2s ease;
-    }
-
-    #focus-overlay.hidden-overlay {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
-
-    /* Button styles */
-    .btn-mode {
-      transition: all 0.15s ease;
-      color: var(--sub-color);
-    }
-    .btn-mode:hover {
-      color: var(--text-color);
-    }
-    .btn-mode.active {
-      color: var(--main-color);
-      font-weight: 600;
-    }
-
-    /* Custom tooltip */
-    .tooltip {
-      position: relative;
-    }
-    .tooltip:hover::after {
-      content: attr(data-tip);
-      position: absolute;
-      bottom: -28px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #1e1f21;
-      color: #d1d0c5;
-      font-size: 11px;
-      padding: 3px 8px;
-      border-radius: 4px;
-      white-space: nowrap;
-      pointer-events: none;
-      z-index: 30;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
-    }
-
-    /* Canvas styling */
-    #wpm-chart {
-      width: 100%;
-      height: 190px;
-      display: block;
-    }
-
-    /* Confetti canvas */
-    #confetti-canvas {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      z-index: 60;
-    }
-  </style>
+  <title>Keyflow — Typing Speed &amp; Accuracy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+  <script defer src="data.js"></script>
+  <script defer src="audio.js"></script>
+  <script defer src="chart.js"></script>
+  <script defer src="app.js"></script>
 </head>
-<body class="bg-[#323437] text-[#d1d0c5] p-3 md:p-6 min-h-[480px] flex flex-col justify-between selection:bg-[#e2b714] selection:text-[#323437]">
-  
-  <div id="app" class="max-w-4xl w-full mx-auto relative flex flex-col justify-between h-full space-y-4">
-    
-    <!-- HEADER & CONFIGURATION (Fades out when typing starts) -->
-    <header class="fade-during-test flex flex-wrap items-center justify-between gap-3 text-xs md:text-sm pt-1 pb-2">
-      <!-- Logo & Title -->
-      <div class="flex items-center gap-2 cursor-pointer group" onclick="resetTest()">
-        <div class="w-6 h-6 rounded-md bg-[#e2b714] flex items-center justify-center text-[#323437] font-bold shadow-md shadow-[#e2b714]/20 group-hover:scale-105 transition-transform">
-          ⌨
-        </div>
-        <div class="flex items-baseline gap-1.5">
-          <span class="font-bold tracking-tight text-base text-[#d1d0c5] group-hover:text-[#e2b714] transition-colors">typeflow</span>
-          <span class="text-[10px] text-[#646669] font-mono">v2.0</span>
-        </div>
-      </div>
+<body>
+  <div class="ambient-glow" aria-hidden="true"></div>
 
-      <!-- Controls Pill Bar -->
-      <div class="flex items-center bg-[#2c2e31] px-3 py-1.5 rounded-lg shadow-inner gap-4 text-xs font-medium">
-        <!-- Punctuation & Numbers Toggles -->
-        <div class="flex items-center gap-2 border-r border-[#3b3e42] pr-3">
-          <button id="btn-toggle-punct" class="btn-mode flex items-center gap-1 hover:text-[#d1d0c5]" onclick="togglePunctuation()" title="Toggle punctuation">
-            <span>@</span> <span>punctuation</span>
-          </button>
-          <button id="btn-toggle-numbers" class="btn-mode flex items-center gap-1 hover:text-[#d1d0c5]" onclick="toggleNumbers()" title="Toggle numbers">
-            <span>#</span> <span>numbers</span>
-          </button>
-        </div>
+  <div class="app-shell" id="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <button class="brand" id="brand-reset" type="button" title="Restart test (Tab + Enter)">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="5" width="20" height="14" rx="3" />
+            <path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10" />
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">keyflow</span>
+          <span class="brand-tag">typing studio</span>
+        </span>
+      </button>
 
-        <!-- Duration Selection -->
-        <div class="flex items-center gap-2 border-r border-[#3b3e42] pr-3">
-          <button id="btn-time-15" class="btn-mode" onclick="setTimeMode(15)">15s</button>
-          <button id="btn-time-30" class="btn-mode active" onclick="setTimeMode(30)">30s</button>
-          <button id="btn-time-60" class="btn-mode" onclick="setTimeMode(60)">60s</button>
-        </div>
+      <nav class="top-actions" aria-label="Utility actions">
+        <button id="zen-toggle" class="icon-btn" type="button" title="Toggle Focus Dimming while typing" aria-pressed="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+          <span class="btn-label">Focus</span>
+        </button>
 
-        <!-- Audio Toggle & Personal Best Readout -->
-        <div class="flex items-center gap-3">
-          <button id="btn-sound" class="btn-mode flex items-center gap-1 hover:text-[#e2b714] transition-colors" onclick="toggleSound()" title="Toggle Mechanical Click Sound">
-            <svg id="sound-icon-on" class="w-4 h-4 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+        <button id="caret-toggle" class="icon-btn" type="button" title="Cycle caret style (line / block / underline)">
+          <span class="caret-preview-glyph" id="caret-preview-glyph" aria-hidden="true">|</span>
+          <span class="btn-label" id="caret-style-label">Line</span>
+        </button>
+
+        <button id="sound-toggle" class="icon-btn" type="button" title="Toggle keystroke sound" aria-pressed="false">
+          <svg id="sound-icon-on" class="hidden" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="sound-icon-off" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+          <span class="btn-label">Sound</span>
+        </button>
+
+        <button id="history-btn" class="icon-btn" type="button" title="View stats &amp; history">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 3v18h18"></path>
+            <path d="M18 17V9"></path>
+            <path d="M13 17V5"></path>
+            <path d="M8 17v-3"></path>
+          </svg>
+          <span class="btn-label">Stats</span>
+        </button>
+
+        <!-- Custom Theme Picker Popover -->
+        <div class="theme-picker" id="theme-picker">
+          <button
+            id="theme-trigger"
+            class="icon-btn theme-trigger"
+            type="button"
+            aria-haspopup="listbox"
+            aria-expanded="false"
+            title="Choose color theme"
+          >
+            <span class="theme-swatch-dot" id="active-theme-dot" aria-hidden="true"></span>
+            <span class="btn-label" id="active-theme-label">Obsidian</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
             </svg>
-            <svg id="sound-icon-off" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
-            </svg>
-            <span id="sound-label" class="text-[11px] hidden sm:inline">sound</span>
           </button>
-
-          <div id="pb-badge" class="text-[11px] text-[#e2b714] font-mono flex items-center gap-1 bg-[#323437] px-2 py-0.5 rounded border border-[#e2b714]/20" title="Personal Best for this mode">
-            <span>🏆</span>
-            <span id="pb-value">0 wpm</span>
+          <div id="theme-menu" class="theme-menu hidden" role="listbox" aria-label="Color theme">
+            <button class="theme-option" type="button" role="option" data-theme-value="obsidian">
+              <span class="theme-option-swatches" aria-hidden="true">
+                <i style="background:#111317"></i><i style="background:#f5b841"></i>
+              </span>
+              <span class="theme-option-name">Obsidian</span>
+              <span class="theme-option-check" aria-hidden="true">✓</span>
+            </button>
+            <button class="theme-option" type="button" role="option" data-theme-value="nordic">
+              <span class="theme-option-swatches" aria-hidden="true">
+                <i style="background:#171c24"></i><i style="background:#7cc6fe"></i>
+              </span>
+              <span class="theme-option-name">Nordic</span>
+              <span class="theme-option-check" aria-hidden="true">✓</span>
+            </button>
+            <button class="theme-option" type="button" role="option" data-theme-value="matcha">
+              <span class="theme-option-swatches" aria-hidden="true">
+                <i style="background:#131c18"></i><i style="background:#8cd790"></i>
+              </span>
+              <span class="theme-option-name">Matcha</span>
+              <span class="theme-option-check" aria-hidden="true">✓</span>
+            </button>
+            <button class="theme-option" type="button" role="option" data-theme-value="midnight">
+              <span class="theme-option-swatches" aria-hidden="true">
+                <i style="background:#14111d"></i><i style="background:#c084fc"></i>
+              </span>
+              <span class="theme-option-name">Midnight</span>
+              <span class="theme-option-check" aria-hidden="true">✓</span>
+            </button>
+            <button class="theme-option" type="button" role="option" data-theme-value="paper">
+              <span class="theme-option-swatches" aria-hidden="true">
+                <i style="background:#f6f4ef"></i><i style="background:#d96b27"></i>
+              </span>
+              <span class="theme-option-name">Paper (Light)</span>
+              <span class="theme-option-check" aria-hidden="true">✓</span>
+            </button>
           </div>
         </div>
-      </div>
+      </nav>
     </header>
 
-    <!-- LIVE TYPING AREA CONTAINER -->
-    <main id="typing-view" class="relative my-auto py-2">
-      <!-- Hidden Input for mobile & reliable keyboard events -->
-      <input
-        id="typing-input"
-        type="text"
-        autocomplete="off"
-        autocapitalize="off"
-        autocorrect="off"
-        spellcheck="false"
-        class="absolute opacity-0 pointer-events-none -left-[9999px]"
-      />
-
-      <!-- Live Timer & Pace Display -->
-      <div class="flex items-center justify-between h-8 mb-2 px-1 font-mono">
-        <div class="flex items-center gap-3">
-          <span id="timer-display" class="text-2xl font-bold text-[#e2b714] transition-all">30</span>
-          <span id="live-wpm-pill" class="text-xs text-[#646669] opacity-0 transition-opacity font-semibold">0 wpm</span>
-        </div>
-        <div id="restart-pill" class="text-xs text-[#646669] bg-[#2c2e31] px-2 py-1 rounded flex items-center gap-1 opacity-0 transition-opacity">
-          <span>Restart:</span>
-          <kbd class="bg-[#323437] px-1.5 py-0.5 rounded border border-[#3b3e42] text-[#d1d0c5]">Enter</kbd>
-        </div>
+    <!-- Mode & Configuration Bar -->
+    <section class="config-bar" id="config-bar" aria-label="Test configuration">
+      <div class="config-group" id="modifier-group">
+        <button class="cfg-btn toggle-btn" data-toggle="punctuation" type="button" aria-pressed="false" title="Include punctuation">
+          <span class="cfg-glyph" aria-hidden="true">@</span> punctuation
+        </button>
+        <button class="cfg-btn toggle-btn" data-toggle="numbers" type="button" aria-pressed="false" title="Include numbers">
+          <span class="cfg-glyph" aria-hidden="true">#</span> numbers
+        </button>
       </div>
 
-      <!-- 3 Scrolling Lines Window -->
-      <div id="words-box" class="relative cursor-text rounded-lg py-1 px-1" onclick="focusInput()">
-        <!-- Smooth Gliding Caret -->
-        <div id="caret" class="caret-blink"></div>
+      <span class="config-divider" id="modifier-divider" aria-hidden="true"></span>
 
-        <!-- Words Inner Container -->
-        <div id="words-container">
-          <div id="words-wrapper">
-            <!-- Words injected via JavaScript -->
-          </div>
-        </div>
-
-        <!-- "Click to focus" Overlay -->
-        <div id="focus-overlay" class="hidden-overlay" onclick="focusInput()">
-          <div class="flex flex-col items-center gap-2 text-[#d1d0c5]">
-            <svg class="w-8 h-8 text-[#e2b714] animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122" />
-            </svg>
-            <span class="text-sm font-medium tracking-wide">Click or press any key to focus</span>
-          </div>
-        </div>
+      <div class="config-group" id="mode-group" role="group" aria-label="Test mode">
+        <button class="cfg-btn active" data-mode="time" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <polyline points="12 7 12 12 15.5 14"></polyline>
+          </svg>
+          time
+        </button>
+        <button class="cfg-btn" data-mode="words" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 7h16M4 12h12M4 17h8"></path>
+          </svg>
+          words
+        </button>
+        <button class="cfg-btn" data-mode="quote" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 11H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v6c0 2.5-1.5 4.5-4 5"></path>
+            <path d="M19 11h-4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v6c0 2.5-1.5 4.5-4 5"></path>
+          </svg>
+          quote
+        </button>
+        <button class="cfg-btn" data-mode="custom" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20h9"></path>
+            <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"></path>
+          </svg>
+          custom
+        </button>
       </div>
-    </main>
 
-    <!-- RESULTS VIEW (Initially Hidden) -->
-    <div id="results-view" class="hidden flex-col space-y-4 py-2 relative">
-      <canvas id="confetti-canvas"></canvas>
+      <span class="config-divider" aria-hidden="true"></span>
 
-      <!-- Headline Metric Cards -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <!-- Net WPM -->
-        <div class="bg-[#2c2e31] p-3 rounded-xl border border-[#3b3e42] flex flex-col">
-          <span class="text-[#646669] text-xs font-semibold uppercase tracking-wider">wpm</span>
-          <span id="res-net-wpm" class="text-4xl font-extrabold text-[#e2b714] tracking-tight">0</span>
-          <span id="pb-alert" class="text-[10px] text-[#e2b714] font-semibold mt-1 hidden flex items-center gap-1">
-            ★ New Personal Best!
-          </span>
-        </div>
+      <div class="config-group" id="submode-group" role="group" aria-label="Test duration or length">
+        <!-- Populated dynamically based on mode -->
+      </div>
 
-        <!-- Accuracy -->
-        <div class="bg-[#2c2e31] p-3 rounded-xl border border-[#3b3e42] flex flex-col">
-          <span class="text-[#646669] text-xs font-semibold uppercase tracking-wider">acc</span>
-          <span id="res-acc" class="text-4xl font-extrabold text-[#d1d0c5] tracking-tight">100%</span>
-          <span id="res-acc-detail" class="text-[10px] text-[#646669] mt-1">0 errors</span>
-        </div>
+      <span class="config-divider" id="wordlist-divider" aria-hidden="true"></span>
 
-        <!-- Raw WPM -->
-        <div class="bg-[#2c2e31] p-3 rounded-xl border border-[#3b3e42] flex flex-col">
-          <span class="text-[#646669] text-xs font-semibold uppercase tracking-wider">raw wpm</span>
-          <span id="res-raw-wpm" class="text-3xl font-bold text-[#d1d0c5] tracking-tight">0</span>
-          <span class="text-[10px] text-[#646669] mt-1">speed without penalty</span>
-        </div>
+      <div class="config-group" id="wordlist-group" role="group" aria-label="Word set">
+        <button class="cfg-btn active" data-wordlist="common" type="button" title="Top 200 English words">200</button>
+        <button class="cfg-btn" data-wordlist="extended" type="button" title="Extended 1k English vocabulary">1k</button>
+        <button class="cfg-btn" data-wordlist="code" type="button" title="Programming keywords &amp; syntax">code</button>
+      </div>
+    </section>
 
-        <!-- Character breakdown & time -->
-        <div class="bg-[#2c2e31] p-3 rounded-xl border border-[#3b3e42] flex flex-col justify-between">
-          <div>
-            <span class="text-[#646669] text-xs font-semibold uppercase tracking-wider">characters</span>
-            <div id="res-chars" class="text-sm font-bold font-mono text-[#d1d0c5] mt-0.5">
-              <span class="text-[#d1d0c5]" title="correct">0</span> /
-              <span class="text-[#ca4754]" title="incorrect">0</span> /
-              <span class="text-[#7e2a33]" title="extra">0</span> /
-              <span class="text-[#646669]" title="missed">0</span>
+    <!-- Main Workspace -->
+    <main class="stage-container">
+      <!-- Typing View -->
+      <section id="typing-view" class="typing-view" aria-label="Typing test area">
+        <div class="live-hud">
+          <div class="hud-left">
+            <div class="hud-metric primary-metric">
+              <span id="live-counter" class="hud-value">30</span>
+              <span id="live-counter-label" class="hud-label">sec</span>
+            </div>
+            <span class="hud-divider" aria-hidden="true"></span>
+            <div class="hud-metric">
+              <span id="live-wpm" class="hud-value">0</span>
+              <span class="hud-label">wpm</span>
+            </div>
+            <div class="hud-metric">
+              <span id="live-acc" class="hud-value">100%</span>
+              <span class="hud-label">acc</span>
             </div>
           </div>
-          <div class="text-[10px] text-[#646669] flex justify-between items-center pt-1 border-t border-[#3b3e42]">
-            <span id="res-mode-label">time 30s • normal</span>
-            <span id="res-consistency">consistency: 94%</span>
+          <div class="hud-right">
+            <span id="capslock-badge" class="capslock-badge hidden" role="status">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 2L4 10h5v6h6v-6h5L12 2z"></path>
+                <line x1="6" y1="20" x2="18" y2="20"></line>
+              </svg>
+              CAPS LOCK
+            </span>
+            <span id="quote-author-pill" class="quote-pill hidden"></span>
           </div>
         </div>
-      </div>
 
-      <!-- Second-by-Second Canvas Chart -->
-      <div class="bg-[#2c2e31] p-3 rounded-xl border border-[#3b3e42] relative">
-        <div class="flex items-center justify-between text-[11px] text-[#646669] mb-1 font-mono">
-          <div class="flex items-center gap-3">
-            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#e2b714]"></span> Net WPM</span>
-            <span class="flex items-center gap-1"><span class="w-2.5 h-0.5 bg-[#646669]"></span> Raw WPM</span>
-            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#ca4754]"></span> Errors</span>
+        <div class="typing-box-wrapper" id="typing-box-wrapper">
+          <div class="progress-track" aria-hidden="true">
+            <div class="progress-fill" id="live-progress-bar"></div>
           </div>
-          <span>Pace & Accuracy Curve</span>
-        </div>
-        <div class="relative w-full">
-          <canvas id="wpm-chart"></canvas>
-          <div id="chart-tooltip" class="absolute hidden bg-[#1e1f21] text-[#d1d0c5] text-[10px] font-mono px-2 py-1 rounded shadow-lg pointer-events-none border border-[#3b3e42] z-20"></div>
-        </div>
-      </div>
 
-      <!-- Next Test Action Bar -->
-      <div class="flex items-center justify-center gap-4 pt-1">
-        <button onclick="resetTest()" class="flex items-center gap-2 bg-[#e2b714] text-[#323437] font-bold px-5 py-2 rounded-lg hover:bg-[#e2b714]/90 active:scale-95 transition shadow-lg shadow-[#e2b714]/15">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-          </svg>
-          <span>Next Test (<kbd class="text-[11px] font-mono opacity-80">Enter</kbd>)</span>
-        </button>
-      </div>
-    </div>
+          <!-- Hidden input captures keystrokes reliably across desktop & mobile -->
+          <input
+            id="typing-input"
+            class="typing-input"
+            type="text"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            spellcheck="false"
+            aria-label="Type the displayed text here"
+          />
 
-    <!-- FOOTER HINTS & RESTART SHORTCUT (Fades out when typing starts) -->
-    <footer class="fade-during-test flex items-center justify-center text-xs text-[#646669] pt-2 pb-1 gap-6">
-      <div class="flex items-center gap-2">
-        <button onclick="resetTest()" class="hover:text-[#d1d0c5] transition-colors flex items-center gap-1 p-1 rounded hover:bg-[#2c2e31]" title="Restart Test">
-          <svg class="w-4 h-4 text-[#646669] hover:text-[#e2b714] transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-          </svg>
-          <span>restart</span>
-        </button>
-        <span>•</span>
-        <span><kbd class="bg-[#2c2e31] px-1.5 py-0.5 rounded border border-[#3b3e42] text-[#d1d0c5]">Enter</kbd> to quick restart</span>
+          <div class="words-viewport" id="words-viewport" tabindex="0">
+            <div class="caret" id="caret" data-style="line" aria-hidden="true"></div>
+            <div class="words-track" id="words-track"></div>
+          </div>
+
+          <div class="blur-overlay hidden" id="blur-overlay">
+            <div class="blur-message">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 19h8"></path>
+                <path d="m4 17 6-6-6-6"></path>
+              </svg>
+              <span>Click here or press any key to resume typing</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-actions">
+          <button id="restart-btn" class="action-pill stage-ghost" type="button" title="New test (Tab + Enter)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+            </svg>
+            <span>New Test</span>
+          </button>
+          <button id="repeat-btn" class="action-pill stage-ghost" type="button" title="Repeat exact same text">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="17 1 21 5 17 9"></polyline>
+              <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+              <polyline points="7 23 3 19 7 15"></polyline>
+              <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+            </svg>
+            <span>Repeat</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Results View -->
+      <section id="results-view" class="results-view hidden" aria-label="Test results">
+        <div class="results-header">
+          <div class="results-hero">
+            <div class="hero-stat">
+              <div class="hero-label-row">
+                <span class="hero-label">wpm</span>
+                <span id="pb-badge" class="pb-badge hidden">NEW PB</span>
+              </div>
+              <div id="res-wpm" class="hero-value">0</div>
+            </div>
+            <div class="hero-divider" aria-hidden="true"></div>
+            <div class="hero-stat">
+              <div class="hero-label">accuracy</div>
+              <div id="res-acc" class="hero-value hero-value-sub">0%</div>
+            </div>
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-card-header">
+              <span class="chart-title">Speed &amp; Rhythm Timeline</span>
+              <div class="chart-legend" aria-hidden="true">
+                <span class="legend-item"><i class="legend-dot legend-wpm"></i>Net WPM</span>
+                <span class="legend-item"><i class="legend-dot legend-raw"></i>Raw WPM</span>
+                <span class="legend-item"><i class="legend-cross">×</i>Errors</span>
+              </div>
+            </div>
+            <div class="chart-canvas-wrap">
+              <canvas id="wpm-chart"></canvas>
+              <div id="chart-tooltip" class="chart-tooltip hidden"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="results-details">
+          <div class="detail-card">
+            <span class="detail-label">test type</span>
+            <span id="res-mode" class="detail-value">time 30</span>
+          </div>
+          <div class="detail-card">
+            <span class="detail-label">raw wpm</span>
+            <span id="res-raw" class="detail-value">0</span>
+          </div>
+          <div class="detail-card">
+            <span class="detail-label">consistency</span>
+            <span id="res-consistency" class="detail-value">0%</span>
+          </div>
+          <div class="detail-card">
+            <span class="detail-label">characters</span>
+            <span id="res-chars" class="detail-value detail-chars" title="correct / incorrect / extra / missed">0/0/0/0</span>
+            <span class="detail-sublabel">ok · err · extra · miss</span>
+          </div>
+          <div class="detail-card">
+            <span class="detail-label">duration</span>
+            <span id="res-time" class="detail-value">0s</span>
+          </div>
+          <div class="detail-card" id="res-weak-card">
+            <span class="detail-label">problem keys</span>
+            <div id="res-weak-keys" class="detail-value weak-keys-wrap">none</div>
+          </div>
+        </div>
+
+        <div id="res-quote-credit" class="res-quote-credit hidden"></div>
+
+        <div class="stage-actions results-actions">
+          <button id="res-next-btn" class="action-pill" type="button" title="Start next test (Tab + Enter)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+            </svg>
+            <span>Next Test</span>
+          </button>
+          <button id="res-repeat-btn" class="action-pill secondary" type="button" title="Retry exact same text">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="17 1 21 5 17 9"></polyline>
+              <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+              <polyline points="7 23 3 19 7 15"></polyline>
+              <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+            </svg>
+            <span>Repeat Same Text</span>
+          </button>
+          <button id="res-copy-btn" class="action-pill secondary" type="button" title="Copy summary to clipboard">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <span id="res-copy-label">Copy Result</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer Shortcuts -->
+    <footer class="bottom-bar">
+      <div class="shortcuts-hint">
+        <span class="shortcut"><kbd>Tab</kbd> + <kbd>Enter</kbd> restart</span>
+        <span class="shortcut"><kbd>Esc</kbd> reset</span>
+        <span class="shortcut"><kbd>Ctrl</kbd> + <kbd>Backspace</kbd> delete word</span>
       </div>
+      <div class="footer-meta" id="footer-pb">Best: —</div>
     </footer>
-
   </div>
 
-  <script>
-    /* ==========================================================================
-       1. EXTENSIVE VOCABULARY & WORD GENERATION
-       ========================================================================== */
-    const BASE_WORDS = [
-      "the", "be", "to", "of", "and", "a", "in", "that", "have", "i", "it", "for", "not", "on", "with", "he", "as", "you",
-      "do", "at", "this", "but", "his", "by", "from", "they", "we", "say", "her", "she", "or", "an", "will", "my", "one",
-      "all", "would", "there", "their", "what", "so", "up", "out", "if", "about", "who", "get", "which", "go", "me", "when",
-      "make", "can", "like", "time", "no", "just", "him", "know", "take", "people", "into", "year", "your", "good", "some",
-      "could", "them", "see", "other", "than", "then", "now", "look", "only", "come", "its", "over", "think", "also", "back",
-      "after", "use", "two", "how", "our", "work", "first", "well", "way", "even", "new", "want", "because", "any", "these",
-      "give", "day", "most", "us", "great", "between", "need", "large", "under", "system", "program", "question", "work",
-      "number", "world", "area", "course", "company", "during", "play", "small", "off", "always", "move", "night", "live",
-      "point", "believe", "hold", "today", "bring", "happen", "next", "without", "before", "million", "must", "home",
-      "water", "room", "write", "mother", "national", "money", "story", "young", "fact", "month", "different", "lot",
-      "right", "study", "book", "eye", "job", "word", "though", "business", "issue", "side", "kind", "four", "head",
-      "far", "black", "long", "both", "little", "house", "yes", "since", "provide", "service", "around", "friend", "important",
-      "father", "sit", "away", "until", "power", "hour", "game", "often", "yet", "line", "political", "end", "among",
-      "ever", "stand", "bad", "lose", "however", "member", "pay", "law", "meet", "car", "city", "almost", "include",
-      "continue", "set", "later", "community", "much", "name", "five", "once", "white", "least", "learn", "real", "change",
-      "team", "minute", "best", "several", "idea", "kid", "body", "information", "nothing", "ago", "lead", "social",
-      "understand", "whether", "watch", "together", "follow", "parent", "stop", "face", "anything", "create", "public",
-      "already", "speak", "others", "read", "level", "allow", "add", "office", "spend", "door", "health", "person",
-      "art", "sure", "such", "war", "history", "party", "within", "grow", "result", "open", "morning", "walk", "reason",
-      "low", "win", "research", "girl", "guy", "early", "food", "moment", "himself", "air", "teacher", "force", "offer",
-      "enough", "education", "across", "although", "remember", "foot", "second", "boy", "maybe", "toward", "able", "age",
-      "policy", "everything", "love", "process", "music", "including", "consider", "appear", "actually", "buy", "probably",
-      "human", "wait", "serve", "market", "die", "send", "expect", "sense", "build", "stay", "fall", "nation", "plan",
-      "cut", "college", "interest", "death", "someone", "experience", "behind", "reach", "local", "kill", "six", "remain",
-      "effect", "suggest", "class", "control", "raise", "care", "perhaps", "late", "hard", "field", "else", "pass",
-      "former", "sell", "major", "sometimes", "require", "along", "development", "themselves", "report", "role", "better",
-      "economic", "effort", "decide", "rate", "strong", "possible", "heart", "drug", "show", "leader", "light", "voice",
-      "wife", "whole", "police", "mind", "finally", "pull", "return", "free", "price", "less", "according", "decision",
-      "explain", "son", "hope", "develop", "view", "relationship", "carry", "town", "road", "drive", "arm", "true",
-      "federal", "break", "difference", "thank", "receive", "value", "international", "building", "action", "full", "model",
-      "join", "season", "society", "tax", "director", "position", "player", "agree", "especially", "record", "pick", "wear",
-      "paper", "special", "space", "ground", "form", "support", "event", "official", "whose", "matter", "everyone", "center",
-      "couple", "site", "project", "hit", "base", "activity", "star", "table", "court", "produce", "eat", "teach", "oil",
-      "half", "situation", "easy", "cost", "industry", "figure", "street", "image", "itself", "phone", "either", "data",
-      "cover", "quite", "picture", "clear", "practice", "piece", "land", "recent", "describe", "product", "doctor", "wall",
-      "patient", "worker", "news", "test", "movie", "certain", "north", "personal", "simply", "third", "technology", "catch",
-      "step", "baby", "computer", "type", "attention", "draw", "film", "tree", "source", "red", "green"
-    ];
-
-    const PUNCTUATION_SET = [",", ".", ",", ".", "?", "!", ";", ":", "'", "\"", "-"];
-
-    /* ==========================================================================
-       2. WEB AUDIO SYNTHESIZER FOR MECHANICAL SWITCH CLICKS
-       ========================================================================== */
-    class MechanicalAudio {
-      constructor() {
-        this.ctx = null;
-        this.enabled = localStorage.getItem('typeflow_sound') === 'true';
-        this.updateUI();
-      }
-
-      initContext() {
-        if (!this.ctx) {
-          const AudioContext = window.AudioContext || window.webkitAudioContext;
-          if (AudioContext) {
-            this.ctx = new AudioContext();
-          }
-        }
-        if (this.ctx && this.ctx.state === 'suspended') {
-          this.ctx.resume();
-        }
-      }
-
-      toggle() {
-        this.enabled = !this.enabled;
-        localStorage.setItem('typeflow_sound', this.enabled ? 'true' : 'false');
-        this.updateUI();
-        if (this.enabled) {
-          this.initContext();
-          this.playKey('normal');
-        }
-      }
-
-      updateUI() {
-        const iconOn = document.getElementById('sound-icon-on');
-        const iconOff = document.getElementById('sound-icon-off');
-        const btn = document.getElementById('btn-sound');
-        if (this.enabled) {
-          iconOn.classList.remove('hidden');
-          iconOff.classList.add('hidden');
-          btn.classList.add('active');
-        } else {
-          iconOn.classList.add('hidden');
-          iconOff.classList.remove('hidden');
-          btn.classList.remove('active');
-        }
-      }
-
-      playKey(type = 'normal') {
-        if (!this.enabled) return;
-        this.initContext();
-        if (!this.ctx) return;
-
-        const t = this.ctx.currentTime;
-        const pitchVariance = (Math.random() - 0.5) * 60;
-        let baseFreq = 340;
-        let noiseFilterFreq = 4200;
-        let volume = 0.08;
-
-        if (type === 'space') {
-          baseFreq = 220;
-          noiseFilterFreq = 2200;
-          volume = 0.11;
-        } else if (type === 'backspace') {
-          baseFreq = 420;
-          noiseFilterFreq = 4800;
-          volume = 0.09;
-        } else if (type === 'error') {
-          baseFreq = 180;
-          noiseFilterFreq = 1600;
-          volume = 0.07;
-        }
-
-        // 1. High frequency mechanical switch click (leaf snap)
-        const bufferSize = Math.floor(this.ctx.sampleRate * 0.010);
-        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
-        const output = buffer.getChannelData(0);
-        for (let i = 0; i < bufferSize; i++) {
-          output[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.28));
-        }
-
-        const whiteNoise = this.ctx.createBufferSource();
-        whiteNoise.buffer = buffer;
-
-        const filter = this.ctx.createBiquadFilter();
-        filter.type = 'bandpass';
-        filter.frequency.setValueAtTime(noiseFilterFreq + pitchVariance * 4, t);
-        filter.Q.setValueAtTime(3.8, t);
-
-        const noiseGain = this.ctx.createGain();
-        noiseGain.gain.setValueAtTime(volume, t);
-        noiseGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.010);
-
-        whiteNoise.connect(filter);
-        filter.connect(noiseGain);
-        noiseGain.connect(this.ctx.destination);
-        whiteNoise.start(t);
-
-        // 2. Mechanical housing resonance (thud of key bottoming out)
-        const osc = this.ctx.createOscillator();
-        const oscGain = this.ctx.createGain();
-        osc.type = type === 'error' ? 'sawtooth' : 'triangle';
-        const startFreq = baseFreq + pitchVariance;
-        osc.frequency.setValueAtTime(startFreq, t);
-        osc.frequency.exponentialRampToValueAtTime(Math.max(60, startFreq * 0.35), t + 0.032);
-
-        oscGain.gain.setValueAtTime(volume * 0.9, t);
-        oscGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.032);
-
-        osc.connect(oscGain);
-        oscGain.connect(this.ctx.destination);
-        osc.start(t);
-        osc.stop(t + 0.035);
-      }
-    }
-
-    const audio = new MechanicalAudio();
-
-    /* ==========================================================================
-       3. APP STATE & CONFIGURATION
-       ========================================================================== */
-    const state = {
-      timeMode: 30, // 15, 30, 60
-      punctuation: false,
-      numbers: false,
-      words: [],
-      currentWordIndex: 0,
-      currentLetterIndex: 0,
-      activeTypedWord: "",
-      testActive: false,
-      testFinished: false,
-      timer: null,
-      timeLeft: 30,
-      startTime: null,
-      samples: [], // second-by-second { sec, wpm, raw, errors }
-      stats: {
-        correctChars: 0,
-        incorrectChars: 0,
-        extraChars: 0,
-        missedChars: 0,
-        totalTyped: 0,
-        totalErrors: 0
-      },
-      tabPressedRecently: false,
-      tabTimer: null,
-      lineHeight: 40
-    };
-
-    const wordsWrapper = document.getElementById('words-wrapper');
-    const caret = document.getElementById('caret');
-    const inputEl = document.getElementById('typing-input');
-    const timerDisplay = document.getElementById('timer-display');
-    const liveWpmPill = document.getElementById('live-wpm-pill');
-    const restartPill = document.getElementById('restart-pill');
-    const focusOverlay = document.getElementById('focus-overlay');
-    const appContainer = document.getElementById('app');
-
-    /* ==========================================================================
-       4. TEST SETUP & WORD GENERATION
-       ========================================================================== */
-    function generateWordList(count = 140) {
-      const list = [];
-      for (let i = 0; i < count; i++) {
-        // Numbers mode injection
-        if (state.numbers && Math.random() < 0.16) {
-          const num = Math.random() < 0.6 
-            ? Math.floor(Math.random() * 90 + 10).toString() 
-            : Math.floor(Math.random() * 9000 + 1000).toString();
-          list.push(num);
-          continue;
-        }
-
-        let word = BASE_WORDS[Math.floor(Math.random() * BASE_WORDS.length)];
-
-        // Punctuation mode injection
-        if (state.punctuation) {
-          // Capitalize start
-          if (Math.random() < 0.22) {
-            word = word.charAt(0).toUpperCase() + word.slice(1);
-          }
-          // Punctuation suffix
-          if (Math.random() < 0.28) {
-            const p = PUNCTUATION_SET[Math.floor(Math.random() * PUNCTUATION_SET.length)];
-            if (p === "'" || p === "\"") {
-              word = p + word + p;
-            } else {
-              word = word + p;
-            }
-          }
-        }
-
-        list.push(word);
-      }
-      return list;
-    }
-
-    function renderWords() {
-      wordsWrapper.innerHTML = '';
-      wordsWrapper.style.transform = 'translateY(0px)';
-
-      state.words.forEach((w, wIdx) => {
-        const wordDiv = document.createElement('div');
-        wordDiv.className = 'word';
-        wordDiv.id = `word-${wIdx}`;
-
-        for (let lIdx = 0; lIdx < w.length; lIdx++) {
-          const letterSpan = document.createElement('span');
-          letterSpan.className = 'letter';
-          letterSpan.textContent = w[lIdx];
-          letterSpan.id = `char-${wIdx}-${lIdx}`;
-          wordDiv.appendChild(letterSpan);
-        }
-
-        wordsWrapper.appendChild(wordDiv);
-      });
-
-      // Position caret at first letter
-      requestAnimationFrame(() => {
-        updateCaretPosition();
-      });
-    }
-
-    function updatePBDisplay() {
-      const key = `typeflow_pb_${state.punctuation ? 'p' : 'n'}_${state.numbers ? 'num' : 'nonum'}_${state.timeMode}`;
-      const pb = localStorage.getItem(key) || 0;
-      document.getElementById('pb-value').textContent = `${pb} wpm`;
-    }
-
-    function resetTest() {
-      // Clear timers
-      if (state.timer) clearInterval(state.timer);
-      state.testActive = false;
-      state.testFinished = false;
-      state.timeLeft = state.timeMode;
-      state.startTime = null;
-      state.samples = [];
-      state.currentWordIndex = 0;
-      state.currentLetterIndex = 0;
-      state.activeTypedWord = "";
-      state.stats = {
-        correctChars: 0,
-        incorrectChars: 0,
-        extraChars: 0,
-        missedChars: 0,
-        totalTyped: 0,
-        totalErrors: 0
-      };
-
-      // Reset UI elements
-      document.body.classList.remove('is-typing');
-      timerDisplay.textContent = state.timeMode;
-      timerDisplay.classList.remove('scale-110', 'text-[#ca4754]');
-      timerDisplay.classList.add('text-[#e2b714]');
-      liveWpmPill.style.opacity = '0';
-      restartPill.style.opacity = '0';
-
-      document.getElementById('results-view').classList.add('hidden');
-      document.getElementById('typing-view').classList.remove('hidden');
-
-      // Generate words & render
-      state.words = generateWordList(150);
-      renderWords();
-      updatePBDisplay();
-
-      // Focus
-      inputEl.value = '';
-      inputEl.focus();
-    }
-
-    /* ==========================================================================
-       5. REAL-TIME INPUT HANDLING & SCROLLING
-       ========================================================================== */
-    function focusInput() {
-      inputEl.focus();
-      focusOverlay.classList.add('hidden-overlay');
-    }
-
-    window.addEventListener('blur', () => {
-      if (!state.testFinished) {
-        focusOverlay.classList.remove('hidden-overlay');
-      }
-    });
-
-    window.addEventListener('focus', () => {
-      focusOverlay.classList.add('hidden-overlay');
-    });
-
-    function startTimer() {
-      state.testActive = true;
-      state.startTime = Date.now();
-      document.body.classList.add('is-typing');
-      liveWpmPill.style.opacity = '1';
-      restartPill.style.opacity = '1';
-
-      state.timer = setInterval(() => {
-        state.timeLeft--;
-        timerDisplay.textContent = state.timeLeft;
-
-        // Visual alert for last 5 seconds
-        if (state.timeLeft <= 5) {
-          timerDisplay.classList.add('text-[#ca4754]');
-        }
-
-        // Sample WPM every second
-        const elapsedSec = state.timeMode - state.timeLeft;
-        const currentNetWpm = Math.max(0, Math.round((state.stats.correctChars / 5) / (elapsedSec / 60)));
-        const currentRawWpm = Math.max(0, Math.round((state.stats.totalTyped / 5) / (elapsedSec / 60)));
-        liveWpmPill.textContent = `${currentNetWpm} wpm`;
-
-        state.samples.push({
-          sec: elapsedSec,
-          wpm: currentNetWpm,
-          raw: currentRawWpm,
-          errors: state.stats.totalErrors
-        });
-
-        if (state.timeLeft <= 0) {
-          finishTest();
-        }
-      }, 1000);
-    }
-
-    // Keydown event handling for typing and shortcuts
-    window.addEventListener('keydown', (e) => {
-      // 1. Shortcut: Enter quick restart at any time
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        resetTest();
-        return;
-      }
-
-      // Prevent Tab from changing focus
-      if (e.key === 'Tab') {
-        e.preventDefault();
-        return;
-      }
-
-      // Focus input if clicked anywhere
-      if (document.activeElement !== inputEl) {
-        inputEl.focus();
-        focusOverlay.classList.add('hidden-overlay');
-      }
-
-      // Ignore modifier combinations (Ctrl, Alt, Meta)
-      if (e.ctrlKey || e.altKey || e.metaKey) return;
-
-      // Ignore standalone modifiers
-      if (['Shift', 'CapsLock', 'Control', 'Alt', 'Meta', 'Escape', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
-        return;
-      }
-
-      // Start on first actual keypress
-      if (!state.testActive) {
-        startTimer();
-      }
-
-      handleTypingKey(e);
-    });
-
-    function handleTypingKey(e) {
-      const currentWordText = state.words[state.currentWordIndex];
-      const wordEl = document.getElementById(`word-${state.currentWordIndex}`);
-      if (!wordEl) return;
-
-      // Pause caret blink during typing
-      caret.classList.remove('caret-blink');
-      clearTimeout(caret.blinkTimeout);
-      caret.blinkTimeout = setTimeout(() => {
-        caret.classList.add('caret-blink');
-      }, 500);
-
-      // --- SPACE: ADVANCE TO NEXT WORD ---
-      if (e.key === ' ') {
-        e.preventDefault();
-
-        // If user hasn't typed anything in this word yet, ignore extra spaces
-        if (state.activeTypedWord.length === 0) {
-          return;
-        }
-
-        audio.playKey('space');
-
-        // Check for missed letters in the word
-        if (state.activeTypedWord.length < currentWordText.length) {
-          wordEl.classList.add('has-error');
-          state.stats.missedChars += (currentWordText.length - state.activeTypedWord.length);
-          state.stats.totalErrors += (currentWordText.length - state.activeTypedWord.length);
-
-          // Mark remaining letters as missed/error
-          for (let i = state.activeTypedWord.length; i < currentWordText.length; i++) {
-            const letterEl = document.getElementById(`char-${state.currentWordIndex}-${i}`);
-            if (letterEl) letterEl.classList.add('incorrect');
-          }
-        }
-
-        state.currentWordIndex++;
-        state.activeTypedWord = "";
-        state.currentLetterIndex = 0;
-
-        // Auto-generate more words if nearing end
-        if (state.currentWordIndex >= state.words.length - 20) {
-          const newBatch = generateWordList(50);
-          state.words.push(...newBatch);
-          // Append new words to DOM
-          const startIdx = state.words.length - 50;
-          for (let i = startIdx; i < state.words.length; i++) {
-            const w = state.words[i];
-            const wordDiv = document.createElement('div');
-            wordDiv.className = 'word';
-            wordDiv.id = `word-${i}`;
-            for (let j = 0; j < w.length; j++) {
-              const letterSpan = document.createElement('span');
-              letterSpan.className = 'letter';
-              letterSpan.textContent = w[j];
-              letterSpan.id = `char-${i}-${j}`;
-              wordDiv.appendChild(letterSpan);
-            }
-            wordsWrapper.appendChild(wordDiv);
-          }
-        }
-
-        updateScrollAndCaret();
-        return;
-      }
-
-      // --- BACKSPACE: DELETE CHARACTER ---
-      if (e.key === 'Backspace') {
-        e.preventDefault();
-        audio.playKey('backspace');
-
-        if (state.activeTypedWord.length > 0) {
-          const letterIdx = state.activeTypedWord.length - 1;
-
-          // If extra characters were typed
-          if (state.activeTypedWord.length > currentWordText.length) {
-            const extraSpans = wordEl.querySelectorAll('.letter.extra');
-            if (extraSpans.length > 0) {
-              const lastExtra = extraSpans[extraSpans.length - 1];
-              lastExtra.remove();
-            }
-          } else {
-            // Normal letter removal
-            const charEl = document.getElementById(`char-${state.currentWordIndex}-${letterIdx}`);
-            if (charEl) {
-              charEl.classList.remove('correct', 'incorrect');
-            }
-          }
-
-          state.activeTypedWord = state.activeTypedWord.slice(0, -1);
-          state.currentLetterIndex = state.activeTypedWord.length;
-          updateCaretPosition();
-        } else if (state.currentWordIndex > 0) {
-          // Jump back to previous word if previous word had errors
-          const prevWordIndex = state.currentWordIndex - 1;
-          const prevWordEl = document.getElementById(`word-${prevWordIndex}`);
-          if (prevWordEl && prevWordEl.classList.contains('has-error')) {
-            state.currentWordIndex = prevWordIndex;
-            const prevWordLetters = prevWordEl.querySelectorAll('.letter');
-            state.activeTypedWord = state.words[prevWordIndex]; // set back
-            state.currentLetterIndex = state.activeTypedWord.length;
-            prevWordEl.classList.remove('has-error');
-            updateScrollAndCaret();
-          }
-        }
-        return;
-      }
-
-      // --- REGULAR PRINTABLE CHARACTERS ---
-      if (e.key.length === 1) {
-        e.preventDefault();
-        const expectedLetter = currentWordText[state.activeTypedWord.length];
-        const isMatch = (e.key === expectedLetter);
-
-        state.stats.totalTyped++;
-
-        if (isMatch) {
-          audio.playKey('normal');
-          state.stats.correctChars++;
-        } else {
-          audio.playKey('error');
-          state.stats.incorrectChars++;
-          state.stats.totalErrors++;
-          wordEl.classList.add('has-error');
-        }
-
-        if (state.activeTypedWord.length < currentWordText.length) {
-          const charEl = document.getElementById(`char-${state.currentWordIndex}-${state.activeTypedWord.length}`);
-          if (charEl) {
-            charEl.classList.add(isMatch ? 'correct' : 'incorrect');
-          }
-        } else {
-          // Extra characters typed beyond word length
-          state.stats.extraChars++;
-          const extraSpan = document.createElement('span');
-          extraSpan.className = 'letter extra';
-          extraSpan.textContent = e.key;
-          wordEl.appendChild(extraSpan);
-        }
-
-        state.activeTypedWord += e.key;
-        state.currentLetterIndex = state.activeTypedWord.length;
-
-        updateCaretPosition();
-      }
-    }
-
-    /* ==========================================================================
-       6. SMOOTH 3-LINE SCROLLING & GLIDING CARET
-       ========================================================================== */
-    function updateScrollAndCaret() {
-      const wordEl = document.getElementById(`word-${state.currentWordIndex}`);
-      if (!wordEl) return;
-
-      const lineHeight = state.lineHeight; // 40px
-      const currentLineIndex = Math.round(wordEl.offsetTop / lineHeight);
-
-      // Keep active line in the middle (line 1 of [0, 1, 2]) once past the first line
-      if (currentLineIndex > 1) {
-        const targetScroll = (currentLineIndex - 1) * lineHeight;
-        wordsWrapper.style.transform = `translateY(-${targetScroll}px)`;
-      } else {
-        wordsWrapper.style.transform = `translateY(0px)`;
-      }
-
-      updateCaretPosition();
-    }
-
-    function updateCaretPosition() {
-      const wordEl = document.getElementById(`word-${state.currentWordIndex}`);
-      if (!wordEl) return;
-
-      let targetX = 0;
-      let targetY = wordEl.offsetTop + 6;
-
-      const letters = wordEl.querySelectorAll('.letter');
-      const letterIndex = state.activeTypedWord.length;
-
-      if (letterIndex < letters.length) {
-        const letterEl = letters[letterIndex];
-        targetX = wordEl.offsetLeft + letterEl.offsetLeft;
-      } else if (letters.length > 0) {
-        const lastLetterEl = letters[letters.length - 1];
-        targetX = wordEl.offsetLeft + lastLetterEl.offsetLeft + lastLetterEl.offsetWidth;
-      } else {
-        targetX = wordEl.offsetLeft;
-      }
-
-      caret.style.transform = `translate(${targetX}px, ${targetY}px)`;
-    }
-
-    /* ==========================================================================
-       7. TEST FINISH, STATS & CANVAS CHART
-       ========================================================================== */
-    function finishTest() {
-      clearInterval(state.timer);
-      state.testActive = false;
-      state.testFinished = true;
-      document.body.classList.remove('is-typing');
-
-      // Final calculations
-      const durationMin = state.timeMode / 60;
-      const netWpm = Math.max(0, Math.round((state.stats.correctChars / 5) / durationMin));
-      const rawWpm = Math.max(0, Math.round((state.stats.totalTyped / 5) / durationMin));
-      const totalChars = state.stats.totalTyped;
-      const accuracy = totalChars > 0 
-        ? Math.max(0, Math.min(100, Math.round((state.stats.correctChars / totalChars) * 100))) 
-        : 100;
-
-      // Personal Best Handling
-      const pbKey = `typeflow_pb_${state.punctuation ? 'p' : 'n'}_${state.numbers ? 'num' : 'nonum'}_${state.timeMode}`;
-      const prevPb = parseInt(localStorage.getItem(pbKey) || '0', 10);
-      let isNewPb = false;
-
-      if (netWpm > prevPb) {
-        isNewPb = true;
-        localStorage.setItem(pbKey, netWpm.toString());
-        updatePBDisplay();
-      }
-
-      // Populate Results Elements
-      document.getElementById('res-net-wpm').textContent = netWpm;
-      document.getElementById('res-acc').textContent = `${accuracy}%`;
-      document.getElementById('res-acc-detail').textContent = `${state.stats.totalErrors} errors`;
-      document.getElementById('res-raw-wpm').textContent = rawWpm;
-
-      const pbAlert = document.getElementById('pb-alert');
-      if (isNewPb) {
-        pbAlert.classList.remove('hidden');
-        launchConfetti();
-      } else {
-        pbAlert.classList.add('hidden');
-      }
-
-      document.getElementById('res-chars').innerHTML = `
-        <span class="text-[#d1d0c5]" title="correct">${state.stats.correctChars}</span> /
-        <span class="text-[#ca4754]" title="incorrect">${state.stats.incorrectChars}</span> /
-        <span class="text-[#7e2a33]" title="extra">${state.stats.extraChars}</span> /
-        <span class="text-[#646669]" title="missed">${state.stats.missedChars}</span>
-      `;
-
-      let modeStr = `time ${state.timeMode}s • `;
-      modeStr += state.punctuation && state.numbers ? "punct + num" : state.punctuation ? "punctuation" : state.numbers ? "numbers" : "normal";
-      document.getElementById('res-mode-label').textContent = modeStr;
-
-      // Consistency formula: 100 - (Standard Deviation / Mean WPM * 100)
-      let consistency = 95;
-      if (state.samples.length > 2) {
-        const wpms = state.samples.map(s => s.wpm);
-        const mean = wpms.reduce((a, b) => a + b, 0) / wpms.length;
-        if (mean > 0) {
-          const variance = wpms.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / wpms.length;
-          const stdDev = Math.sqrt(variance);
-          const rawConsistency = 100 - (stdDev / mean * 100);
-          consistency = Math.max(10, Math.min(99, Math.round(rawConsistency)));
-        }
-      }
-      document.getElementById('res-consistency').textContent = `consistency: ${consistency}%`;
-
-      // Show Results View, Hide Typing Area
-      document.getElementById('typing-view').classList.add('hidden');
-      document.getElementById('results-view').classList.remove('hidden');
-
-      // Draw Chart
-      requestAnimationFrame(() => {
-        drawWpmChart(state.samples, state.timeMode, netWpm, rawWpm);
-      });
-    }
-
-    /* ==========================================================================
-       8. SECOND-BY-SECOND WPM CANVAS CHART
-       ========================================================================== */
-    function drawWpmChart(samples, totalDuration, finalNet, finalRaw) {
-      const canvas = document.getElementById('wpm-chart');
-      if (!canvas) return;
-
-      const dpr = window.devicePixelRatio || 1;
-      const rect = canvas.getBoundingClientRect();
-      canvas.width = rect.width * dpr;
-      canvas.height = rect.height * dpr;
-
-      const ctx = canvas.getContext('2d');
-      ctx.scale(dpr, dpr);
-
-      const width = rect.width;
-      const height = rect.height;
-      const padding = { top: 20, right: 25, bottom: 30, left: 35 };
-
-      // Ensure we have complete data points for every second
-      let data = [...samples];
-      if (data.length === 0) {
-        data.push({ sec: totalDuration, wpm: finalNet, raw: finalRaw, errors: 0 });
-      }
-
-      const maxWpm = Math.max(40, ...data.map(d => Math.max(d.wpm, d.raw)), finalRaw) * 1.15;
-      const chartWidth = width - padding.left - padding.right;
-      const chartHeight = height - padding.top - padding.bottom;
-
-      const getX = (sec) => padding.left + (sec / totalDuration) * chartWidth;
-      const getY = (val) => padding.top + chartHeight - (val / maxWpm) * chartHeight;
-
-      // 1. Draw horizontal gridlines & Y-axis labels
-      ctx.strokeStyle = '#3b3e42';
-      ctx.fillStyle = '#646669';
-      ctx.font = '10px Roboto Mono, monospace';
-      ctx.textAlign = 'right';
-      ctx.lineWidth = 1;
-
-      const ySteps = 4;
-      for (let i = 0; i <= ySteps; i++) {
-        const val = Math.round((maxWpm / ySteps) * i);
-        const y = getY(val);
-        ctx.beginPath();
-        ctx.setLineDash([4, 4]);
-        ctx.moveTo(padding.left, y);
-        ctx.lineTo(width - padding.right, y);
-        ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.fillText(val, padding.left - 8, y + 3);
-      }
-
-      // 2. Draw X-axis seconds labels
-      ctx.textAlign = 'center';
-      const xInterval = totalDuration <= 15 ? 3 : totalDuration <= 30 ? 5 : 10;
-      for (let s = 0; s <= totalDuration; s += xInterval) {
-        const x = getX(s);
-        ctx.fillText(`${s}s`, x, height - 10);
-      }
-
-      // 3. Draw Raw WPM Line (subtle dashed gray)
-      ctx.beginPath();
-      ctx.strokeStyle = '#646669';
-      ctx.lineWidth = 2;
-      ctx.setLineDash([3, 3]);
-      data.forEach((d, idx) => {
-        const x = getX(d.sec);
-        const y = getY(d.raw);
-        if (idx === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      });
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      // 4. Draw Net WPM Area Fill Gradient & Solid Smooth Curve
-      if (data.length > 0) {
-        const grad = ctx.createLinearGradient(0, padding.top, 0, height - padding.bottom);
-        grad.addColorStop(0, 'rgba(226, 183, 20, 0.28)');
-        grad.addColorStop(1, 'rgba(226, 183, 20, 0.00)');
-
-        ctx.beginPath();
-        data.forEach((d, idx) => {
-          const x = getX(d.sec);
-          const y = getY(d.wpm);
-          if (idx === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        });
-        const lastX = getX(data[data.length - 1].sec);
-        ctx.lineTo(lastX, height - padding.bottom);
-        ctx.lineTo(getX(data[0].sec), height - padding.bottom);
-        ctx.closePath();
-        ctx.fillStyle = grad;
-        ctx.fill();
-
-        // Net WPM stroke line
-        ctx.beginPath();
-        ctx.strokeStyle = '#e2b714';
-        ctx.lineWidth = 3;
-        ctx.lineJoin = 'round';
-        data.forEach((d, idx) => {
-          const x = getX(d.sec);
-          const y = getY(d.wpm);
-          if (idx === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        });
-        ctx.stroke();
-
-        // Circles at each data point
-        data.forEach((d) => {
-          const x = getX(d.sec);
-          const y = getY(d.wpm);
-          ctx.beginPath();
-          ctx.arc(x, y, 3, 0, Math.PI * 2);
-          ctx.fillStyle = '#e2b714';
-          ctx.fill();
-        });
-      }
-
-      // 5. Interactive Tooltip on hover
-      const tooltip = document.getElementById('chart-tooltip');
-      canvas.onmousemove = (e) => {
-        const mX = e.offsetX;
-        const targetSec = Math.round(((mX - padding.left) / chartWidth) * totalDuration);
-        const pt = data.find(d => d.sec === targetSec);
-
-        if (pt && mX >= padding.left && mX <= width - padding.right) {
-          tooltip.style.display = 'block';
-          tooltip.style.left = `${mX + 10}px`;
-          tooltip.style.top = `${getY(pt.wpm) - 30}px`;
-          tooltip.innerHTML = `
-            <div><span class="text-[#646669]">time:</span> ${pt.sec}s</div>
-            <div><span class="text-[#e2b714]">wpm:</span> ${pt.wpm}</div>
-            <div><span class="text-[#646669]">raw:</span> ${pt.raw}</div>
-          `;
-        } else {
-          tooltip.style.display = 'none';
-        }
-      };
-
-      canvas.onmouseleave = () => {
-        tooltip.style.display = 'none';
-      };
-    }
-
-    /* ==========================================================================
-       9. CONFETTI CELEBRATION EFFECT (PURE CANVAS)
-       ========================================================================== */
-    function launchConfetti() {
-      const c = document.getElementById('confetti-canvas');
-      if (!c) return;
-
-      const rect = c.parentElement.getBoundingClientRect();
-      c.width = rect.width;
-      c.height = rect.height;
-      const ctx = c.getContext('2d');
-
-      const particles = [];
-      const colors = ['#e2b714', '#d1d0c5', '#f5d76e', '#ffffff'];
-
-      for (let i = 0; i < 45; i++) {
-        particles.push({
-          x: c.width / 2,
-          y: c.height / 3,
-          vx: (Math.random() - 0.5) * 10,
-          vy: (Math.random() - 0.7) * 9,
-          size: Math.random() * 5 + 3,
-          color: colors[Math.floor(Math.random() * colors.length)],
-          alpha: 1,
-          decay: Math.random() * 0.02 + 0.012
-        });
-      }
-
-      function animate() {
-        ctx.clearRect(0, 0, c.width, c.height);
-        let activeCount = 0;
-
-        particles.forEach(p => {
-          p.x += p.vx;
-          p.y += p.vy;
-          p.vy += 0.22; // gravity
-          p.alpha -= p.decay;
-
-          if (p.alpha > 0) {
-            activeCount++;
-            ctx.save();
-            ctx.globalAlpha = Math.max(0, p.alpha);
-            ctx.fillStyle = p.color;
-            ctx.fillRect(p.x, p.y, p.size, p.size);
-            ctx.restore();
-          }
-        });
-
-        if (activeCount > 0) {
-          requestAnimationFrame(animate);
-        } else {
-          ctx.clearRect(0, 0, c.width, c.height);
-        }
-      }
-
-      requestAnimationFrame(animate);
-    }
-
-    /* ==========================================================================
-       10. CONFIGURATION CONTROLS & EVENT LISTENERS
-       ========================================================================== */
-    function setTimeMode(seconds) {
-      state.timeMode = seconds;
-      [15, 30, 60].forEach(sec => {
-        const btn = document.getElementById(`btn-time-${sec}`);
-        if (btn) {
-          if (sec === seconds) btn.classList.add('active');
-          else btn.classList.remove('active');
-        }
-      });
-      resetTest();
-    }
-
-    function togglePunctuation() {
-      state.punctuation = !state.punctuation;
-      const btn = document.getElementById('btn-toggle-punct');
-      if (state.punctuation) btn.classList.add('active');
-      else btn.classList.remove('active');
-      resetTest();
-    }
-
-    function toggleNumbers() {
-      state.numbers = !state.numbers;
-      const btn = document.getElementById('btn-toggle-numbers');
-      if (state.numbers) btn.classList.add('active');
-      else btn.classList.remove('active');
-      resetTest();
-    }
-
-    function toggleSound() {
-      audio.toggle();
-    }
-
-    // Auto-resize window and caret adjustment
-    window.addEventListener('resize', () => {
-      updateScrollAndCaret();
-    });
-
-    // Initialize on page load
-    window.addEventListener('DOMContentLoaded', () => {
-      resetTest();
-    });
-  </script>
+  <!-- Custom Text Modal -->
+  <div id="custom-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="custom-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="custom-modal-title">Custom Practice Text</h2>
+        <button class="modal-close" data-close-modal="custom-modal" type="button" aria-label="Close modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <p class="modal-desc">Paste an article, code snippet, or paragraph you want to practice, or pick a quick preset.</p>
+      <div class="preset-row" id="custom-presets">
+        <button type="button" class="preset-chip" data-preset="prose">Editorial Prose</button>
+        <button type="button" class="preset-chip" data-preset="code">TypeScript Snippet</button>
+        <button type="button" class="preset-chip" data-preset="pangram">Pangram Drill</button>
+      </div>
+      <textarea id="custom-textarea" class="custom-textarea" rows="6" placeholder="Paste or type your custom text here..."></textarea>
+      <div class="modal-footer modal-footer-split">
+        <span id="custom-word-count" class="custom-count-meta">0 words · 0 chars</span>
+        <div class="modal-footer-actions">
+          <button class="action-pill secondary" data-close-modal="custom-modal" type="button">Cancel</button>
+          <button id="custom-apply-btn" class="action-pill" type="button">Use Text</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats & History Modal -->
+  <div id="history-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="history-modal-title">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <h2 id="history-modal-title">Your Typing Statistics</h2>
+        <button class="modal-close" data-close-modal="history-modal" type="button" aria-label="Close modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="stats-summary-grid" id="stats-summary-grid">
+        <div class="summary-tile">
+          <span class="summary-label">Tests Completed</span>
+          <span id="stat-total-tests" class="summary-value">0</span>
+        </div>
+        <div class="summary-tile">
+          <span class="summary-label">Average WPM</span>
+          <span id="stat-avg-wpm" class="summary-value">0</span>
+        </div>
+        <div class="summary-tile">
+          <span class="summary-label">Highest WPM</span>
+          <span id="stat-best-wpm" class="summary-value">0</span>
+        </div>
+        <div class="summary-tile">
+          <span class="summary-label">Avg Accuracy</span>
+          <span id="stat-avg-acc" class="summary-value">0%</span>
+        </div>
+      </div>
+
+      <div id="trend-card" class="trend-card hidden">
+        <div class="trend-header">
+          <span class="section-subtitle">Recent WPM Trend</span>
+          <span id="trend-delta" class="trend-delta"></span>
+        </div>
+        <div id="trend-bars" class="trend-bars" aria-hidden="true"></div>
+      </div>
+
+      <h3 class="section-subtitle">Personal Bests</h3>
+      <div class="pb-grid" id="pb-grid"></div>
+
+      <div class="history-header-row">
+        <h3 class="section-subtitle">Recent Runs</h3>
+        <div class="clear-confirm-group" id="clear-confirm-group">
+          <button id="clear-history-btn" class="danger-link" type="button">Clear History</button>
+          <span id="clear-confirm-actions" class="clear-confirm-actions hidden">
+            <span class="clear-confirm-prompt">Clear all stats?</span>
+            <button id="clear-confirm-yes" class="danger-confirm-btn" type="button">Yes, clear</button>
+            <button id="clear-confirm-no" class="cancel-confirm-btn" type="button">Cancel</button>
+          </span>
+        </div>
+      </div>
+      <div class="history-table-wrap">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>WPM</th>
+              <th>Raw</th>
+              <th>Acc</th>
+              <th>Consistency</th>
+              <th>Mode</th>
+              <th>When</th>
+            </tr>
+          </thead>
+          <tbody id="history-tbody">
+            <tr><td colspan="6" class="empty-row">Complete a test to see your history.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
 </body>
 </html>

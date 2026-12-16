@@ -1085,12 +1085,12 @@
         const dt = new Date(r.date);
         const timeStr = dt.toLocaleDateString(undefined, { month: "short", day: "numeric" });
         tr.innerHTML = `
-          <td style="color:var(--accent);font-weight:700">${r.wpm}</td>
-          <td>${r.raw}</td>
-          <td>${r.acc}%</td>
-          <td>${r.consistency}%</td>
+          <td class="history-wpm-cell">${r.wpm}</td>
+          <td class="num-col">${r.raw}</td>
+          <td class="num-col">${r.acc}%</td>
+          <td class="num-col">${r.consistency}%</td>
           <td>${r.mode}</td>
-          <td style="color:var(--sub)">${timeStr}</td>
+          <td class="date-col history-date-cell">${timeStr}</td>
         `;
         el.historyTbody.appendChild(tr);
       });
@@ -1226,7 +1226,7 @@
     });
 
     // Focus handling
-    el.wordsViewport.addEventListener("click", focusTypingInput);
+    el.typingBoxWrapper.addEventListener("click", focusTypingInput);
     el.blurOverlay.addEventListener("click", focusTypingInput);
 
     el.typingInput.addEventListener("blur", () => {

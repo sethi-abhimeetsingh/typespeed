@@ -2,12 +2,13 @@
 <html lang="en" data-theme="obsidian">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0d11" />
   <title>Keyflow — Typing Speed &amp; Accuracy</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
   <link rel="stylesheet" href="styles.css" />
@@ -22,9 +23,15 @@
   <div class="app-shell" id="app-shell">
     <!-- Top Header -->
     <header class="top-bar">
-      <button class="brand" id="brand-reset" type="button" title="Restart test (Tab + Enter)">
+      <button
+        class="brand"
+        id="brand-reset"
+        type="button"
+        title="Restart test (Tab + Enter)"
+        aria-label="Keyflow, restart typing test"
+      >
         <span class="brand-mark" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
             <rect x="2" y="5" width="20" height="14" rx="3" />
             <path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10" />
           </svg>
@@ -36,26 +43,46 @@
       </button>
 
       <nav class="top-actions" aria-label="Utility actions">
-        <button id="zen-toggle" class="icon-btn" type="button" title="Toggle Focus Dimming while typing" aria-pressed="true">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <button
+          id="zen-toggle"
+          class="icon-btn"
+          type="button"
+          title="Toggle Focus Dimming while typing"
+          aria-label="Toggle Focus Dimming"
+          aria-pressed="true"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="9"></circle>
             <circle cx="12" cy="12" r="3"></circle>
           </svg>
           <span class="btn-label">Focus</span>
         </button>
 
-        <button id="caret-toggle" class="icon-btn" type="button" title="Cycle caret style (line / block / underline)">
+        <button
+          id="caret-toggle"
+          class="icon-btn"
+          type="button"
+          title="Cycle caret style (line / block / underline)"
+          aria-label="Cycle caret style"
+        >
           <span class="caret-preview-glyph" id="caret-preview-glyph" aria-hidden="true">|</span>
           <span class="btn-label" id="caret-style-label">Line</span>
         </button>
 
-        <button id="sound-toggle" class="icon-btn" type="button" title="Toggle keystroke sound" aria-pressed="false">
-          <svg id="sound-icon-on" class="hidden" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <button
+          id="sound-toggle"
+          class="icon-btn"
+          type="button"
+          title="Toggle keystroke sound"
+          aria-label="Toggle keystroke sound"
+          aria-pressed="false"
+        >
+          <svg id="sound-icon-on" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
             <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
             <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
           </svg>
-          <svg id="sound-icon-off" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg id="sound-icon-off" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
             <line x1="23" y1="9" x2="17" y2="15"></line>
             <line x1="17" y1="9" x2="23" y2="15"></line>
@@ -63,8 +90,14 @@
           <span class="btn-label">Sound</span>
         </button>
 
-        <button id="history-btn" class="icon-btn" type="button" title="View stats &amp; history">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <button
+          id="history-btn"
+          class="icon-btn"
+          type="button"
+          title="View stats &amp; history"
+          aria-label="View stats and history"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M3 3v18h18"></path>
             <path d="M18 17V9"></path>
             <path d="M13 17V5"></path>
@@ -81,49 +114,70 @@
             type="button"
             aria-haspopup="listbox"
             aria-expanded="false"
+            aria-label="Choose color theme"
             title="Choose color theme"
           >
             <span class="theme-swatch-dot" id="active-theme-dot" aria-hidden="true"></span>
             <span class="btn-label" id="active-theme-label">Obsidian</span>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <polyline points="6 9 12 15 18 9"></polyline>
             </svg>
           </button>
           <div id="theme-menu" class="theme-menu hidden" role="listbox" aria-label="Color theme">
             <button class="theme-option" type="button" role="option" data-theme-value="obsidian">
               <span class="theme-option-swatches" aria-hidden="true">
-                <i style="background:#111317"></i><i style="background:#f5b841"></i>
+                <i style="background:#0b0d11"></i><i style="background:#f5b841"></i>
               </span>
               <span class="theme-option-name">Obsidian</span>
-              <span class="theme-option-check" aria-hidden="true">✓</span>
+              <span class="theme-option-check" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+              </span>
             </button>
             <button class="theme-option" type="button" role="option" data-theme-value="nordic">
               <span class="theme-option-swatches" aria-hidden="true">
-                <i style="background:#171c24"></i><i style="background:#7cc6fe"></i>
+                <i style="background:#0f141c"></i><i style="background:#6ec1ff"></i>
               </span>
               <span class="theme-option-name">Nordic</span>
-              <span class="theme-option-check" aria-hidden="true">✓</span>
+              <span class="theme-option-check" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+              </span>
             </button>
             <button class="theme-option" type="button" role="option" data-theme-value="matcha">
               <span class="theme-option-swatches" aria-hidden="true">
-                <i style="background:#131c18"></i><i style="background:#8cd790"></i>
+                <i style="background:#0d1410"></i><i style="background:#7dd890"></i>
               </span>
               <span class="theme-option-name">Matcha</span>
-              <span class="theme-option-check" aria-hidden="true">✓</span>
+              <span class="theme-option-check" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+              </span>
             </button>
             <button class="theme-option" type="button" role="option" data-theme-value="midnight">
               <span class="theme-option-swatches" aria-hidden="true">
-                <i style="background:#14111d"></i><i style="background:#c084fc"></i>
+                <i style="background:#0e0b16"></i><i style="background:#c084fc"></i>
               </span>
               <span class="theme-option-name">Midnight</span>
-              <span class="theme-option-check" aria-hidden="true">✓</span>
+              <span class="theme-option-check" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+              </span>
             </button>
             <button class="theme-option" type="button" role="option" data-theme-value="paper">
               <span class="theme-option-swatches" aria-hidden="true">
-                <i style="background:#f6f4ef"></i><i style="background:#d96b27"></i>
+                <i style="background:#f4f1ea"></i><i style="background:#b54a0d"></i>
               </span>
               <span class="theme-option-name">Paper (Light)</span>
-              <span class="theme-option-check" aria-hidden="true">✓</span>
+              <span class="theme-option-check" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+              </span>
             </button>
           </div>
         </div>
@@ -145,27 +199,27 @@
 
       <div class="config-group" id="mode-group" role="group" aria-label="Test mode">
         <button class="cfg-btn active" data-mode="time" type="button">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="9"></circle>
             <polyline points="12 7 12 12 15.5 14"></polyline>
           </svg>
           time
         </button>
         <button class="cfg-btn" data-mode="words" type="button">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M4 7h16M4 12h12M4 17h8"></path>
           </svg>
           words
         </button>
         <button class="cfg-btn" data-mode="quote" type="button">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M10 11H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v6c0 2.5-1.5 4.5-4 5"></path>
             <path d="M19 11h-4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v6c0 2.5-1.5 4.5-4 5"></path>
           </svg>
           quote
         </button>
         <button class="cfg-btn" data-mode="custom" type="button">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12 20h9"></path>
             <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"></path>
           </svg>
@@ -195,22 +249,23 @@
         <div class="live-hud">
           <div class="hud-left">
             <div class="hud-metric primary-metric">
-              <span id="live-counter" class="hud-value">30</span>
+              <span id="live-counter" class="hud-value hud-value-counter">30</span>
               <span id="live-counter-label" class="hud-label">sec</span>
             </div>
             <span class="hud-divider" aria-hidden="true"></span>
             <div class="hud-metric">
-              <span id="live-wpm" class="hud-value">0</span>
+              <span id="live-wpm" class="hud-value hud-value-wpm">0</span>
               <span class="hud-label">wpm</span>
             </div>
+            <span class="hud-divider hud-divider-subtle" aria-hidden="true"></span>
             <div class="hud-metric">
-              <span id="live-acc" class="hud-value">100%</span>
+              <span id="live-acc" class="hud-value hud-value-acc">100%</span>
               <span class="hud-label">acc</span>
             </div>
           </div>
           <div class="hud-right">
             <span id="capslock-badge" class="capslock-badge hidden" role="status">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M12 2L4 10h5v6h6v-6h5L12 2z"></path>
                 <line x1="6" y1="20" x2="18" y2="20"></line>
               </svg>
@@ -234,6 +289,7 @@
             autocorrect="off"
             autocapitalize="off"
             spellcheck="false"
+            enterkeyhint="done"
             aria-label="Type the displayed text here"
           />
 
@@ -244,25 +300,25 @@
 
           <div class="blur-overlay hidden" id="blur-overlay">
             <div class="blur-message">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M12 19h8"></path>
                 <path d="m4 17 6-6-6-6"></path>
               </svg>
-              <span>Click here or press any key to resume typing</span>
+              <span>Click or press any key to resume</span>
             </div>
           </div>
         </div>
 
         <div class="stage-actions">
           <button id="restart-btn" class="action-pill stage-ghost" type="button" title="New test (Tab + Enter)">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <polyline points="23 4 23 10 17 10"></polyline>
               <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
             </svg>
             <span>New Test</span>
           </button>
           <button id="repeat-btn" class="action-pill stage-ghost" type="button" title="Repeat exact same text">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <polyline points="17 1 21 5 17 9"></polyline>
               <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
               <polyline points="7 23 3 19 7 15"></polyline>
@@ -310,7 +366,7 @@
         <div class="results-details">
           <div class="detail-card">
             <span class="detail-label">test type</span>
-            <span id="res-mode" class="detail-value">time 30</span>
+            <span id="res-mode" class="detail-value detail-mode">time 30</span>
           </div>
           <div class="detail-card">
             <span class="detail-label">raw wpm</span>
@@ -339,14 +395,14 @@
 
         <div class="stage-actions results-actions">
           <button id="res-next-btn" class="action-pill" type="button" title="Start next test (Tab + Enter)">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <polyline points="23 4 23 10 17 10"></polyline>
               <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
             </svg>
             <span>Next Test</span>
           </button>
           <button id="res-repeat-btn" class="action-pill secondary" type="button" title="Retry exact same text">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <polyline points="17 1 21 5 17 9"></polyline>
               <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
               <polyline points="7 23 3 19 7 15"></polyline>
@@ -355,7 +411,7 @@
             <span>Repeat Same Text</span>
           </button>
           <button id="res-copy-btn" class="action-pill secondary" type="button" title="Copy summary to clipboard">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
               <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
             </svg>
@@ -382,7 +438,7 @@
       <div class="modal-header">
         <h2 id="custom-modal-title">Custom Practice Text</h2>
         <button class="modal-close" data-close-modal="custom-modal" type="button" aria-label="Close modal">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
           </svg>
@@ -411,7 +467,7 @@
       <div class="modal-header">
         <h2 id="history-modal-title">Your Typing Statistics</h2>
         <button class="modal-close" data-close-modal="history-modal" type="button" aria-label="Close modal">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
           </svg>
@@ -459,16 +515,16 @@
           </span>
         </div>
       </div>
-      <div class="history-table-wrap">
+      <div class="history-table-wrap" tabindex="0" aria-label="Recent runs history table">
         <table class="history-table">
           <thead>
             <tr>
               <th>WPM</th>
-              <th>Raw</th>
-              <th>Acc</th>
-              <th>Consistency</th>
+              <th class="num-col">Raw</th>
+              <th class="num-col">Acc</th>
+              <th class="num-col">Consistency</th>
               <th>Mode</th>
-              <th>When</th>
+              <th class="date-col">When</th>
             </tr>
           </thead>
           <tbody id="history-tbody">

@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="obsidian">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0d11" />
+  <title>Keyflow — Typing Speed &amp; Accuracy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+  <script defer src="data.js"></script>
+  <script defer src="audio.js"></script>
+  <script defer src="chart.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="supabase.js"></script>
+  <script defer src="auth.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div class="ambient-glow" aria-hidden="true"></div>
+
+  <div class="app-shell" id="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <button
+        class="brand"
+        id="brand-reset"
+        type="button"
+        title="Restart test (Tab + Enter)"
+        aria-label="Keyflow, restart typing test"
+      >
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="5" width="20" height="14" rx="3" />
+            <path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10" />
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">keyflow</span>
+          <span class="brand-tag">typing studio</span>
+        </span>
+      </button>
+
+      <nav class="top-actions" aria-label="Utility actions">
+        <button
+          id="zen-toggle"
+          class="icon-btn"
+          type="button"
+          title="Toggle Focus Dimming while typing"
+          aria-label="Toggle Focus Dimming"
+          aria-pressed="true"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+          <span class="btn-label">Focus</span>
+        </button>
+
+        <button
+          id="caret-toggle"
+          class="icon-btn"
+          type="button"
+          title="Cycle caret style (line / block / underline)"
+          aria-label="Cycle caret style"
+        >
+          <span class="caret-preview-glyph" id="caret-preview-glyph" aria-hidden="true">|</span>
+          <span class="btn-label" id="caret-style-label">Line</span>
+        </button>
+
+        <button
+          id="sound-toggle"
+          class="icon-btn"
+          type="button"
+          title="Toggle keystroke sound"
+          aria-label="Toggle keystroke sound"
+          aria-pressed="false"
+        >
+          <svg id="sound-icon-on" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="sound-icon-off" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+          <span class="btn-label">Sound</span>
+        </button>
+
+        <button
+          id="history-btn"
+          class="icon-btn"
+          type="button"
+          title="View stats &amp; history"
+          aria-label="View stats and history"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 3v18h18"></path>
+            <path d="M18 17V9"></path>
+            <path d="M13 17V5"></path>
+            <path d="M8 17v-3"></path>
+          </svg>
+          <span class="btn-label">Stats</span>
+        </button>
+
+        <!-- Custom Theme Picker Popover -->
+        <div class="theme-picker" id="theme-picker">
+          <button
+            id="theme-trigger"
+            class="icon-btn theme-trigger"
+            type="button"
+            aria-haspopup="listbox"
+            aria-expanded="false"
+            aria-label="Choose color theme"
+            title="Choose color theme"
+          >
+            <span class="theme-swatch-dot" id="active-theme-dot" aria-hidden="true"></span>
+            <span class="btn-label" id="active-theme-label">Obsidian</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+          <div id="theme-menu" class="theme-menu hidden" role="listbox" aria-label="Color theme">
+            <button class="theme-option" type="button" role="option" data-theme-value="obsidian">
+              <span class="theme-option-swatches" aria-hidden="true">
+                <i style="background:#0b0d11"></i><i style="background:#f5b841"></i>
+              </span>
+              <span class="theme-option-name">Obsidian</span>
+              <span class="theme-option-check" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+              </span>
+            </button>
+            <button class="theme-option" type="button" role="option" data-theme-value="nordic">
+              <span class="theme-option-swatches" aria-hidden="true">
+                <i style="background:#0f141c"></i><i style="background:#6ec1ff"></i>
+              </span>
+              <span class="theme-option-name">Nordic</span>
+              <span class="theme-option-check" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+              </span>
+            </button>
+            <button class="theme-option" type="button" role="option" data-theme-value="matcha">
+              <span class="theme-option-swatches" aria-hidden="true">
+                <i style="background:#0d1410"></i><i style="background:#7dd890"></i>
+              </span>
+              <span class="theme-option-name">Matcha</span>
+              <span class="theme-option-check" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+              </span>
+            </button>
+            <button class="theme-option" type="button" role="option" data-theme-value="midnight">
+              <span class="theme-option-swatches" aria-hidden="true">
+                <i style="background:#0e0b16"></i><i style="background:#c084fc"></i>
+              </span>
+              <span class="theme-option-name">Midnight</span>
+              <span class="theme-option-check" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+              </span>
+            </button>
+            <button class="theme-option" type="button" role="option" data-theme-value="paper">
+              <span class="theme-option-swatches" aria-hidden="true">
+                <i style="background:#f4f1ea"></i><i style="background:#b54a0d"></i>
+              </span>
+              <span class="theme-option-name">Paper (Light)</span>
+              <span class="theme-option-check" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+              </span>
+            </button>
+          </div>
+        </div>
+      </nav>
+
+      <div class="auth-controls" id="auth-controls">
+        <div class="auth-guest" id="auth-guest-actions">
+          <button id="login-open-btn" class="auth-btn auth-btn-ghost" type="button">Log In</button>
+          <button id="signup-open-btn" class="auth-btn auth-btn-primary" type="button">Sign Up</button>
+        </div>
+        <div class="auth-user hidden" id="auth-user-actions">
+          <span class="auth-user-badge" id="auth-user-badge" title="">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+            <span class="auth-username" id="auth-username"></span>
+          </span>
+          <button id="my-history-btn" class="auth-btn auth-btn-ghost" type="button" aria-pressed="false">My History</button>
+          <button id="logout-btn" class="auth-btn auth-btn-ghost" type="button">Log Out</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Mode & Configuration Bar -->
+    <section class="config-bar" id="config-bar" aria-label="Test configuration">
+      <div class="config-group" id="modifier-group">
+        <button class="cfg-btn toggle-btn" data-toggle="punctuation" type="button" aria-pressed="false" title="Include punctuation">
+          <span class="cfg-glyph" aria-hidden="true">@</span> punctuation
+        </button>
+        <button class="cfg-btn toggle-btn" data-toggle="numbers" type="button" aria-pressed="false" title="Include numbers">
+          <span class="cfg-glyph" aria-hidden="true">#</span> numbers
+        </button>
+      </div>
+
+      <span class="config-divider" id="modifier-divider" aria-hidden="true"></span>
+
+      <div class="config-group" id="mode-group" role="group" aria-label="Test mode">
+        <button class="cfg-btn active" data-mode="time" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <polyline points="12 7 12 12 15.5 14"></polyline>
+          </svg>
+          time
+        </button>
+        <button class="cfg-btn" data-mode="words" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 7h16M4 12h12M4 17h8"></path>
+          </svg>
+          words
+        </button>
+        <button class="cfg-btn" data-mode="quote" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 11H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v6c0 2.5-1.5 4.5-4 5"></path>
+            <path d="M19 11h-4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v6c0 2.5-1.5 4.5-4 5"></path>
+          </svg>
+          quote
+        </button>
+        <button class="cfg-btn" data-mode="custom" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20h9"></path>
+            <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"></path>
+          </svg>
+          custom
+        </button>
+      </div>
+
+      <span class="config-divider" aria-hidden="true"></span>
+
+      <div class="config-group" id="submode-group" role="group" aria-label="Test duration or length">
+        <!-- Populated dynamically based on mode -->
+      </div>
+
+      <span class="config-divider" id="wordlist-divider" aria-hidden="true"></span>
+
+      <div class="config-group" id="wordlist-group" role="group" aria-label="Word set">
+        <button class="cfg-btn active" data-wordlist="common" type="button" title="Top 200 English words">200</button>
+        <button class="cfg-btn" data-wordlist="extended" type="button" title="Extended 1k English vocabulary">1k</button>
+        <button class="cfg-btn" data-wordlist="code" type="button" title="Programming keywords &amp; syntax">code</button>
+      </div>
+    </section>
+
+    <!-- Main Workspace -->
+    <main class="stage-container">
+      <!-- Typing View -->
+      <section id="typing-view" class="typing-view" aria-label="Typing test area">
+        <div class="live-hud">
+          <div class="hud-left">
+            <div class="hud-metric primary-metric">
+              <span id="live-counter" class="hud-value hud-value-counter">30</span>
+              <span id="live-counter-label" class="hud-label">sec</span>
+            </div>
+            <span class="hud-divider" aria-hidden="true"></span>
+            <div class="hud-metric">
+              <span id="live-wpm" class="hud-value hud-value-wpm">0</span>
+              <span class="hud-label">wpm</span>
+            </div>
+            <span class="hud-divider hud-divider-subtle" aria-hidden="true"></span>
+            <div class="hud-metric">
+              <span id="live-acc" class="hud-value hud-value-acc">100%</span>
+              <span class="hud-label">acc</span>
+            </div>
+          </div>
+          <div class="hud-right">
+            <span id="capslock-badge" class="capslock-badge hidden" role="status">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 2L4 10h5v6h6v-6h5L12 2z"></path>
+                <line x1="6" y1="20" x2="18" y2="20"></line>
+              </svg>
+              CAPS LOCK
+            </span>
+            <span id="quote-author-pill" class="quote-pill hidden"></span>
+          </div>
+        </div>
+
+        <div class="typing-box-wrapper" id="typing-box-wrapper">
+          <div class="progress-track" aria-hidden="true">
+            <div class="progress-fill" id="live-progress-bar"></div>
+          </div>
+
+          <!-- Hidden input captures keystrokes reliably across desktop & mobile -->
+          <input
+            id="typing-input"
+            class="typing-input"
+            type="text"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            spellcheck="false"
+            enterkeyhint="done"
+            aria-label="Type the displayed text here"
+          />
+
+          <div class="words-viewport" id="words-viewport" tabindex="0">
+            <div class="caret" id="caret" data-style="line" aria-hidden="true"></div>
+            <div class="words-track" id="words-track"></div>
+          </div>
+
+          <div class="blur-overlay hidden" id="blur-overlay">
+            <div class="blur-message">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 19h8"></path>
+                <path d="m4 17 6-6-6-6"></path>
+              </svg>
+              <span>Click or press any key to resume</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-actions">
+          <button id="restart-btn" class="action-pill stage-ghost" type="button" title="New test (Tab + Enter)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+            </svg>
+            <span>New Test</span>
+          </button>
+          <button id="repeat-btn" class="action-pill stage-ghost" type="button" title="Repeat exact same text">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="17 1 21 5 17 9"></polyline>
+              <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+              <polyline points="7 23 3 19 7 15"></polyline>
+              <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+            </svg>
+            <span>Repeat</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Results View -->
+      <section id="results-view" class="results-view hidden" aria-label="Test results">
+        <div class="results-header">
+          <div class="results-hero">
+            <div class="hero-stat">
+              <div class="hero-label-row">
+                <span class="hero-label">wpm</span>
+                <span id="pb-badge" class="pb-badge hidden">NEW PB</span>
+              </div>
+              <div id="res-wpm" class="hero-value">0</div>
+            </div>
+            <div class="hero-divider" aria-hidden="true"></div>
+            <div class="hero-stat">
+              <div class="hero-label">accuracy</div>
+              <div id="res-acc" class="hero-value hero-value-sub">0%</div>
+            </div>
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-card-header">
+              <span class="chart-title">Speed &amp; Rhythm Timeline</span>
+              <div class="chart-legend" aria-hidden="true">
+                <span class="legend-item"><i class="legend-dot legend-wpm"></i>Net WPM</span>
+                <span class="legend-item"><i class="legend-dot legend-raw"></i>Raw WPM</span>
+                <span class="legend-item"><i class="legend-cross">×</i>Errors</span>
+              </div>
+            </div>
+            <div class="chart-canvas-wrap">
+              <canvas id="wpm-chart"></canvas>
+              <div id="chart-tooltip" class="chart-tooltip hidden"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="res-save-banner" class="res-save-banner hidden" aria-live="polite">
+          <div class="res-save-content">
+            <span id="res-save-icon" class="res-save-icon" aria-hidden="true"></span>
+            <span id="res-save-text" class="res-save-text"></span>
+          </div>
+          <div id="res-guest-actions" class="res-guest-actions hidden">
+            <button id="res-login-btn" class="auth-btn auth-btn-ghost res-auth-btn" type="button">Log In</button>
+            <button id="res-signup-btn" class="auth-btn auth-btn-primary res-auth-btn" type="button">Sign Up</button>
+          </div>
+        </div>
+
+        <div class="results-details">
+          <div class="detail-card">
+            <span class="detail-label">test type</span>
+            <span id="res-mode" class="detail-value detail-mode">time 30</span>
+          </div>
+          <div class="detail-card">
+            <span class="detail-label">raw wpm</span>
+            <span id="res-raw" class="detail-value">0</span>
+          </div>
+          <div class="detail-card">
+            <span class="detail-label">consistency</span>
+            <span id="res-consistency" class="detail-value">0%</span>
+          </div>
+          <div class="detail-card">
+            <span class="detail-label">characters</span>
+            <span id="res-chars" class="detail-value detail-chars" title="correct / incorrect / extra / missed">0/0/0/0</span>
+            <span class="detail-sublabel">ok · err · extra · miss</span>
+          </div>
+          <div class="detail-card">
+            <span class="detail-label">duration</span>
+            <span id="res-time" class="detail-value">0s</span>
+          </div>
+          <div class="detail-card" id="res-weak-card">
+            <span class="detail-label">problem keys</span>
+            <div id="res-weak-keys" class="detail-value weak-keys-wrap">none</div>
+          </div>
+        </div>
+
+        <div id="res-quote-credit" class="res-quote-credit hidden"></div>
+
+        <div class="stage-actions results-actions">
+          <button id="res-next-btn" class="action-pill" type="button" title="Start next test (Tab + Enter)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+            </svg>
+            <span>Next Test</span>
+          </button>
+          <button id="res-repeat-btn" class="action-pill secondary" type="button" title="Retry exact same text">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="17 1 21 5 17 9"></polyline>
+              <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+              <polyline points="7 23 3 19 7 15"></polyline>
+              <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+            </svg>
+            <span>Repeat Same Text</span>
+          </button>
+          <button id="res-copy-btn" class="action-pill secondary" type="button" title="Copy summary to clipboard">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <span id="res-copy-label">Copy Result</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- My History View (Signed-In User) -->
+      <section id="my-history-view" class="my-history-view hidden" aria-label="My typing history">
+        <div class="my-history-header">
+          <div class="my-history-title-group">
+            <h1 class="my-history-title">My History</h1>
+            <p id="my-history-subtitle" class="my-history-subtitle">Saved typing tests for your account</p>
+          </div>
+          <div class="my-history-header-actions">
+            <button id="my-history-refresh-btn" class="action-pill secondary my-history-action-btn" type="button">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+              </svg>
+              <span>Refresh</span>
+            </button>
+            <button id="my-history-back-btn" class="action-pill my-history-action-btn" type="button">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+              </svg>
+              <span>Back to Test</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="my-history-stats-grid" aria-label="Summary statistics">
+          <div class="summary-tile">
+            <span class="summary-label">Best WPM</span>
+            <span id="my-history-best-wpm" class="summary-value">0</span>
+          </div>
+          <div class="summary-tile">
+            <span class="summary-label">Average WPM</span>
+            <span id="my-history-avg-wpm" class="summary-value">0</span>
+          </div>
+          <div class="summary-tile">
+            <span class="summary-label">Tests Taken</span>
+            <span id="my-history-total-tests" class="summary-value">0</span>
+          </div>
+        </div>
+
+        <div id="my-history-error" class="my-history-feedback my-history-error hidden" role="alert">
+          <span id="my-history-error-text"></span>
+          <button id="my-history-retry-btn" class="auth-btn auth-btn-ghost my-history-retry-btn" type="button">Retry</button>
+        </div>
+
+        <div class="my-history-card">
+          <div class="my-history-card-header">
+            <h2 class="section-subtitle">Past Tests</h2>
+            <span id="my-history-count-meta" class="my-history-count-meta">0 tests</span>
+          </div>
+
+          <div id="my-history-loading" class="my-history-state hidden" aria-live="polite">
+            Loading your saved tests...
+          </div>
+
+          <div id="my-history-empty" class="my-history-state hidden">
+            <p class="my-history-empty-text">No saved tests yet. Complete a typing test while signed in to record your history.</p>
+            <button id="my-history-start-btn" class="action-pill secondary" type="button">Start Typing</button>
+          </div>
+
+          <div id="my-history-table-wrap" class="my-history-table-wrap">
+            <table class="history-table my-history-table">
+              <thead>
+                <tr>
+                  <th>WPM</th>
+                  <th class="num-col">Accuracy</th>
+                  <th>Date &amp; Time</th>
+                  <th class="action-col">Action</th>
+                </tr>
+              </thead>
+              <tbody id="my-history-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer Shortcuts -->
+    <footer class="bottom-bar">
+      <div class="shortcuts-hint">
+        <span class="shortcut"><kbd>Tab</kbd> + <kbd>Enter</kbd> restart</span>
+        <span class="shortcut"><kbd>Esc</kbd> reset</span>
+        <span class="shortcut"><kbd>Ctrl</kbd> + <kbd>Backspace</kbd> delete word</span>
+      </div>
+      <div class="footer-meta" id="footer-pb">Best: —</div>
+    </footer>
+  </div>
+
+  <!-- Custom Text Modal -->
+  <div id="custom-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="custom-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="custom-modal-title">Custom Practice Text</h2>
+        <button class="modal-close" data-close-modal="custom-modal" type="button" aria-label="Close modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <p class="modal-desc">Paste an article, code snippet, or paragraph you want to practice, or pick a quick preset.</p>
+      <div class="preset-row" id="custom-presets">
+        <button type="button" class="preset-chip" data-preset="prose">Editorial Prose</button>
+        <button type="button" class="preset-chip" data-preset="code">TypeScript Snippet</button>
+        <button type="button" class="preset-chip" data-preset="pangram">Pangram Drill</button>
+      </div>
+      <textarea id="custom-textarea" class="custom-textarea" rows="6" placeholder="Paste or type your custom text here..."></textarea>
+      <div class="modal-footer modal-footer-split">
+        <span id="custom-word-count" class="custom-count-meta">0 words · 0 chars</span>
+        <div class="modal-footer-actions">
+          <button class="action-pill secondary" data-close-modal="custom-modal" type="button">Cancel</button>
+          <button id="custom-apply-btn" class="action-pill" type="button">Use Text</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats & History Modal -->
+  <div id="history-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="history-modal-title">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <h2 id="history-modal-title">Your Typing Statistics</h2>
+        <button class="modal-close" data-close-modal="history-modal" type="button" aria-label="Close modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="stats-summary-grid" id="stats-summary-grid">
+        <div class="summary-tile">
+          <span class="summary-label">Tests Completed</span>
+          <span id="stat-total-tests" class="summary-value">0</span>
+        </div>
+        <div class="summary-tile">
+          <span class="summary-label">Average WPM</span>
+          <span id="stat-avg-wpm" class="summary-value">0</span>
+        </div>
+        <div class="summary-tile">
+          <span class="summary-label">Highest WPM</span>
+          <span id="stat-best-wpm" class="summary-value">0</span>
+        </div>
+        <div class="summary-tile">
+          <span class="summary-label">Avg Accuracy</span>
+          <span id="stat-avg-acc" class="summary-value">0%</span>
+        </div>
+      </div>
+
+      <div id="trend-card" class="trend-card hidden">
+        <div class="trend-header">
+          <span class="section-subtitle">Recent WPM Trend</span>
+          <span id="trend-delta" class="trend-delta"></span>
+        </div>
+        <div id="trend-bars" class="trend-bars" aria-hidden="true"></div>
+      </div>
+
+      <h3 class="section-subtitle">Personal Bests</h3>
+      <div class="pb-grid" id="pb-grid"></div>
+
+      <div class="history-header-row">
+        <h3 class="section-subtitle">Recent Runs</h3>
+        <div class="clear-confirm-group" id="clear-confirm-group">
+          <button id="clear-history-btn" class="danger-link" type="button">Clear History</button>
+          <span id="clear-confirm-actions" class="clear-confirm-actions hidden">
+            <span class="clear-confirm-prompt">Clear all stats?</span>
+            <button id="clear-confirm-yes" class="danger-confirm-btn" type="button">Yes, clear</button>
+            <button id="clear-confirm-no" class="cancel-confirm-btn" type="button">Cancel</button>
+          </span>
+        </div>
+      </div>
+      <div class="history-table-wrap" tabindex="0" aria-label="Recent runs history table">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>WPM</th>
+              <th class="num-col">Raw</th>
+              <th class="num-col">Acc</th>
+              <th class="num-col">Consistency</th>
+              <th>Mode</th>
+              <th class="date-col">When</th>
+            </tr>
+          </thead>
+          <tbody id="history-tbody">
+            <tr><td colspan="6" class="empty-row">Complete a test to see your history.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Auth Modal -->
+  <div id="auth-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="modal-card auth-modal-card">
+      <div class="modal-header">
+        <h2 id="auth-modal-title">Account</h2>
+        <button class="modal-close" data-close-modal="auth-modal" type="button" aria-label="Close modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="auth-tabs" role="tablist" aria-label="Authentication mode">
+        <button
+          id="auth-tab-login"
+          class="auth-tab active"
+          type="button"
+          role="tab"
+          aria-selected="true"
+          aria-controls="login-form"
+          data-auth-tab="login"
+        >
+          Log In
+        </button>
+        <button
+          id="auth-tab-signup"
+          class="auth-tab"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          aria-controls="signup-form"
+          data-auth-tab="signup"
+        >
+          Sign Up
+        </button>
+      </div>
+
+      <div id="auth-error" class="auth-feedback auth-error hidden" role="alert"></div>
+
+      <!-- Log In Form -->
+      <form id="login-form" class="auth-form" novalidate>
+        <div class="form-field">
+          <label class="form-label" for="login-email">Email</label>
+          <input
+            id="login-email"
+            class="form-input"
+            type="email"
+            name="email"
+            autocomplete="email"
+            placeholder="you@example.com"
+            required
+          />
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="login-password">Password</label>
+          <div class="password-wrap">
+            <input
+              id="login-password"
+              class="form-input"
+              type="password"
+              name="password"
+              autocomplete="current-password"
+              placeholder="Enter your password"
+              required
+            />
+            <button class="password-toggle" type="button" data-toggle-password="login-password" aria-label="Show password" aria-pressed="false">
+              Show
+            </button>
+          </div>
+        </div>
+        <button id="login-submit-btn" class="action-pill auth-submit-btn" type="submit">Log In</button>
+      </form>
+
+      <!-- Sign Up Form -->
+      <form id="signup-form" class="auth-form hidden" novalidate>
+        <div class="form-field">
+          <label class="form-label" for="signup-username">Username</label>
+          <input
+            id="signup-username"
+            class="form-input"
+            type="text"
+            name="username"
+            autocomplete="username"
+            placeholder="Choose a display username"
+            maxlength="32"
+            required
+          />
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="signup-email">Email</label>
+          <input
+            id="signup-email"
+            class="form-input"
+            type="email"
+            name="email"
+            autocomplete="email"
+            placeholder="you@example.com"
+            required
+          />
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="signup-password">Password</label>
+          <div class="password-wrap">
+            <input
+              id="signup-password"
+              class="form-input"
+              type="password"
+              name="password"
+              autocomplete="new-password"
+              placeholder="At least 6 characters"
+              minlength="6"
+              required
+            />
+            <button class="password-toggle" type="button" data-toggle-password="signup-password" aria-label="Show password" aria-pressed="false">
+              Show
+            </button>
+          </div>
+        </div>
+        <button id="signup-submit-btn" class="action-pill auth-submit-btn" type="submit">Create Account</button>
+      </form>
+
+      <p class="auth-guest-note">Guest mode is always available — close anytime to keep typing.</p>
+    </div>
+  </div>
+</body>
+</html>

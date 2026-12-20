@@ -1,6 +1,6 @@
 ﻿import { buildCoachPrompt } from "../prompts.js";
 
-const MODEL = "gemini-2.5-flash";
+const MODELS = ["gemini-2.5-flash", "gemini-2.0-flash"];
 
 function extractTopKeys(problemKeys) {
   if (!Array.isArray(problemKeys)) return [];
@@ -10,7 +10,7 @@ function extractTopKeys(problemKeys) {
     .slice(0, 3);
 }
 
-function buildFallback(problemKeys, debug) {
+function buildFallback(problemKeys, error) {
   const weakestKeys = extractTopKeys(problemKeys);
   const formattedKeys = weakestKeys.map((k) => (k === " " ? "space" : `'${k}'`)).join(", ");
   const tip = weakestKeys.length
@@ -21,7 +21,7 @@ function buildFallback(problemKeys, debug) {
     weakestKeys,
     tip,
     source: "fallback",
-    debug
+    error: error || "Gemini coach unavailable"
   };
 }
 
@@ -52,62 +52,66 @@ function parseCoachJson(text) {
   }
 }
 
+async function callGemini(model, apiKey, prompt) {
+  const r = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: {
+          maxOutputTokens: 300,
+          responseMimeType: "application/json"
+        }
+      })
+    }
+  );
+
+  if (!r.ok) {
+    return { error: `Gemini ${model} returned HTTP ${r.status}` };
+  }
+
+  const data = await r.json();
+  const text = extractPartsText(data);
+  const parsed = parseCoachJson(text);
+
+  if (!parsed) {
+    return {
+      error: text
+        ? `Gemini ${model} returned non-JSON output`
+        : `Gemini ${model} returned empty output`
+    };
+  }
+
+  return { parsed, model };
+}
+
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
   const key = process.env.GEMINI_API_KEY;
   if (!key) return res.status(500).json({ error: "Missing GEMINI_API_KEY" });
 
   const body = req.body || {};
+  const prompt = buildCoachPrompt(body);
+  let lastError = "Gemini request failed";
 
-  try {
-    const prompt = buildCoachPrompt(body);
-    const r = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${encodeURIComponent(key)}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: {
-            maxOutputTokens: 300,
-            responseMimeType: "application/json"
-          }
-        })
+  for (const model of MODELS) {
+    try {
+      const result = await callGemini(model, key, prompt);
+      if (result.parsed) {
+        return res.status(200).json({
+          weakestKeys: result.parsed.weakestKeys,
+          tip: result.parsed.tip,
+          source: "gemini",
+          model: result.model
+        });
       }
-    );
-
-    if (!r.ok) {
-      return res.status(200).json(
-        buildFallback(body.problemKeys, {
-          reason: "gemini_http_error",
-          status: r.status
-        })
-      );
+      lastError = result.error;
+    } catch {
+      lastError = `Gemini ${model} request failed`;
     }
-
-    const data = await r.json();
-    const text = extractPartsText(data);
-    const parsed = parseCoachJson(text);
-
-    if (!parsed) {
-      return res.status(200).json(
-        buildFallback(body.problemKeys, {
-          reason: text ? "non_json_response" : "empty_response",
-          finishReason: data?.candidates?.[0]?.finishReason || null
-        })
-      );
-    }
-
-    return res.status(200).json({
-      weakestKeys: parsed.weakestKeys,
-      tip: parsed.tip,
-      source: "gemini"
-    });
-  } catch {
-    return res.status(200).json(
-      buildFallback(body.problemKeys, {
-        reason: "request_failed"
-      })
-    );
   }
+
+  return res.status(200).json(buildFallback(body.problemKeys, lastError));
 }

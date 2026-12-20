@@ -1,21 +1,36 @@
 ﻿import { buildCoachPrompt } from "../prompts.js";
 
-const MODELS = ["gemini-2.5-flash", "gemini-2.0-flash"];
+const MODEL = "gemini-2.5-flash";
+const DEFAULT_FALLBACK_KEYS = ["a", "s", "d"];
 
-function extractTopKeys(problemKeys) {
-  if (!Array.isArray(problemKeys)) return [];
-  return problemKeys
-    .map((item) => (typeof item === "string" ? item : item?.key || item?.char || item?.label || ""))
-    .filter((k) => typeof k === "string" && k.length > 0)
-    .slice(0, 3);
+function normalizeKeys(rawKeys, limit = 3) {
+  if (!Array.isArray(rawKeys)) return [];
+  const seen = new Set();
+  const keys = [];
+  for (const item of rawKeys) {
+    const key =
+      typeof item === "string"
+        ? item
+        : item?.key || item?.char || item?.label || "";
+    if (typeof key !== "string") continue;
+    const normalized = key.length === 1 ? key : key.trim();
+    if (!normalized || seen.has(normalized)) continue;
+    seen.add(normalized);
+    keys.push(normalized);
+    if (keys.length >= limit) break;
+  }
+  return keys;
 }
 
 function buildFallback(problemKeys, error) {
-  const weakestKeys = extractTopKeys(problemKeys);
-  const formattedKeys = weakestKeys.map((k) => (k === " " ? "space" : `'${k}'`)).join(", ");
-  const tip = weakestKeys.length
-    ? `Slow down slightly on ${formattedKeys} and practice clean, deliberate finger placement on those keys.`
-    : "Focus on steady rhythm and accuracy over raw speed for your next run.";
+  const extracted = normalizeKeys(problemKeys, 3);
+  const weakestKeys = extracted.length ? extracted : DEFAULT_FALLBACK_KEYS;
+  const formattedKeys = extracted
+    .map((k) => (k === " " ? "space" : `'${k}'`))
+    .join(", ");
+  const tip = extracted.length
+    ? `Slow down slightly on ${formattedKeys} and drill clean, deliberate finger placement.`
+    : "Focus on steady rhythm and clean home-row accuracy before pushing speed.";
 
   return {
     weakestKeys,
@@ -29,7 +44,8 @@ function extractPartsText(data) {
   const parts = data?.candidates?.[0]?.content?.parts;
   if (!Array.isArray(parts)) return "";
   return parts
-    .map((part) => (typeof part?.text === "string" ? part.text : ""))
+    .filter((part) => !part?.thought && typeof part?.text === "string")
+    .map((part) => part.text)
     .join("")
     .trim();
 }
@@ -42,8 +58,9 @@ function parseCoachJson(text) {
     .trim();
   try {
     const parsed = JSON.parse(cleaned);
-    if (!parsed || typeof parsed !== "object") return null;
-    const weakestKeys = Array.isArray(parsed.weakestKeys) ? parsed.weakestKeys.slice(0, 3) : [];
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
+    if (!Array.isArray(parsed.weakestKeys)) return null;
+    const weakestKeys = normalizeKeys(parsed.weakestKeys, 3);
     const tip = typeof parsed.tip === "string" ? parsed.tip.trim() : "";
     if (!tip) return null;
     return { weakestKeys, tip };
@@ -52,39 +69,36 @@ function parseCoachJson(text) {
   }
 }
 
-async function callGemini(model, apiKey, prompt) {
-  const r = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: {
-          maxOutputTokens: 300,
-          responseMimeType: "application/json"
-        }
-      })
-    }
-  );
+async function callGemini(apiKey, prompt) {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const r = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      contents: [{ parts: [{ text: prompt }] }],
+      generationConfig: {
+        maxOutputTokens: 300,
+        responseMimeType: "application/json"
+      }
+    })
+  });
 
   if (!r.ok) {
-    return { error: `Gemini ${model} returned HTTP ${r.status}` };
+    return { error: `Gemini ${MODEL} returned HTTP ${r.status}` };
   }
 
   const data = await r.json();
   const text = extractPartsText(data);
-  const parsed = parseCoachJson(text);
-
-  if (!parsed) {
-    return {
-      error: text
-        ? `Gemini ${model} returned non-JSON output`
-        : `Gemini ${model} returned empty output`
-    };
+  if (!text) {
+    return { error: `Gemini ${MODEL} returned empty output` };
   }
 
-  return { parsed, model };
+  const parsed = parseCoachJson(text);
+  if (!parsed) {
+    return { error: `Gemini ${MODEL} returned invalid JSON` };
+  }
+
+  return { parsed };
 }
 
 export default async function handler(req, res) {
@@ -92,26 +106,20 @@ export default async function handler(req, res) {
   const key = process.env.GEMINI_API_KEY;
   if (!key) return res.status(500).json({ error: "Missing GEMINI_API_KEY" });
 
-  const body = req.body || {};
+  const body = req.body && typeof req.body === "object" ? req.body : {};
   const prompt = buildCoachPrompt(body);
-  let lastError = "Gemini request failed";
 
-  for (const model of MODELS) {
-    try {
-      const result = await callGemini(model, key, prompt);
-      if (result.parsed) {
-        return res.status(200).json({
-          weakestKeys: result.parsed.weakestKeys,
-          tip: result.parsed.tip,
-          source: "gemini",
-          model: result.model
-        });
-      }
-      lastError = result.error;
-    } catch {
-      lastError = `Gemini ${model} request failed`;
+  try {
+    const result = await callGemini(key, prompt);
+    if (result.parsed) {
+      return res.status(200).json({
+        weakestKeys: result.parsed.weakestKeys,
+        tip: result.parsed.tip,
+        source: "gemini"
+      });
     }
+    return res.status(200).json(buildFallback(body.problemKeys, result.error));
+  } catch {
+    return res.status(200).json(buildFallback(body.problemKeys, `Gemini ${MODEL} request failed`));
   }
-
-  return res.status(200).json(buildFallback(body.problemKeys, lastError));
 }

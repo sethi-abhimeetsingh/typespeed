@@ -200,6 +200,7 @@
             <span class="auth-username" id="auth-username"></span>
           </span>
           <button id="my-history-btn" class="auth-btn auth-btn-ghost" type="button" aria-pressed="false">My History</button>
+<button id="leaderboard-btn" class="auth-btn auth-btn-ghost" type="button">Leaderboard</button>
           <button id="logout-btn" class="auth-btn auth-btn-ghost" type="button">Log Out</button>
         </div>
       </div>
@@ -423,6 +424,13 @@
           </div>
         </div>
 
+        <div id="res-coach-card" class="detail-card hidden" style="margin-top: 12px; width: 100%;" aria-live="polite">
+          <span class="detail-label">coach</span>
+          <div id="res-coach-keys" class="detail-value weak-keys-wrap"></div>
+          <p id="res-coach-tip" class="detail-value" style="font-size: 0.92rem; line-height: 1.45; margin: 6px 0 0;"></p>
+          <p id="res-coach-status" class="detail-value hidden" style="font-size: 0.92rem; line-height: 1.45; margin: 6px 0 0; opacity: 0.85;"></p>
+        </div>
+
         <div id="res-quote-credit" class="res-quote-credit hidden"></div>
 
         <div class="stage-actions results-actions">
@@ -441,6 +449,13 @@
               <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
             </svg>
             <span>Repeat Same Text</span>
+          </button>
+          <button id="res-coach-btn" class="action-pill secondary" type="button" title="Get AI coaching for this test">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2a7 7 0 0 1 7 7c0 2.6-1.4 4.9-3.5 6.1V17a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1v-1.9C6.4 13.9 5 11.6 5 9a7 7 0 0 1 7-7z"></path>
+              <line x1="9" y1="21" x2="15" y2="21"></line>
+            </svg>
+            <span id="res-coach-label">Coach</span>
           </button>
           <button id="res-copy-btn" class="action-pill secondary" type="button" title="Copy summary to clipboard">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

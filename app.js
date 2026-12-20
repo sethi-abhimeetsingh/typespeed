@@ -89,6 +89,7 @@
     caretIdleTimer: null,
     tabPressedAt: 0,
     lastResultSummary: "",
+    lastCoachPayload: null,
     copyTimer: null,
     runId: 0,
     scorePersistedForRun: false,
@@ -162,6 +163,12 @@
     repeatBtn: $("repeat-btn"),
     resNextBtn: $("res-next-btn"),
     resRepeatBtn: $("res-repeat-btn"),
+    resCoachBtn: $("res-coach-btn"),
+    resCoachLabel: $("res-coach-label"),
+    resCoachCard: $("res-coach-card"),
+    resCoachKeys: $("res-coach-keys"),
+    resCoachTip: $("res-coach-tip"),
+    resCoachStatus: $("res-coach-status"),
     resCopyBtn: $("res-copy-btn"),
     resCopyLabel: $("res-copy-label"),
 
@@ -991,6 +998,26 @@
     el.resTime.textContent = `${exactElapsedSec.toFixed(1)}s`;
 
     state.lastResultSummary = `Keyflow · ${wpm} WPM · ${acc}% acc · ${raw} raw · ${consistency}% consistency (${modeKey}${wordlistTag})`;
+    state.lastCoachPayload = {
+      passage: state.wordStates.map((ws) => ws.target).join(" "),
+      typedText: state.wordStates
+        .slice(0, state.wordIdx + 1)
+        .map((ws) => ws.typed)
+        .join(" "),
+      wpm,
+      accuracy: acc
+    };
+    if (el.resCoachCard) {
+      el.resCoachCard.classList.add("hidden");
+      el.resCoachKeys.innerHTML = "";
+      el.resCoachTip.textContent = "";
+      el.resCoachStatus.textContent = "";
+      el.resCoachStatus.classList.add("hidden");
+    }
+    if (el.resCoachBtn) {
+      el.resCoachBtn.disabled = false;
+      el.resCoachLabel.textContent = "Coach";
+    }
     el.resCopyBtn.classList.remove("copied");
     el.resCopyLabel.textContent = "Copy Result";
 
@@ -1645,6 +1672,63 @@
     el.repeatBtn.addEventListener("click", () => startNewTest({ repeat: true, focus: true }));
     el.resNextBtn.addEventListener("click", () => startNewTest({ focus: true }));
     el.resRepeatBtn.addEventListener("click", () => startNewTest({ repeat: true, focus: true }));
+    if (el.resCoachBtn) {
+      el.resCoachBtn.addEventListener("click", async () => {
+        if (!state.lastCoachPayload || el.resCoachBtn.disabled) return;
+        el.resCoachBtn.disabled = true;
+        el.resCoachLabel.textContent = "Coaching...";
+        el.resCoachCard.classList.remove("hidden");
+        el.resCoachKeys.innerHTML = "";
+        el.resCoachTip.textContent = "";
+        el.resCoachStatus.textContent = "Analyzing your typing...";
+        el.resCoachStatus.classList.remove("hidden");
+
+        try {
+          const res = await fetch("/api/coach", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(state.lastCoachPayload)
+          });
+          if (!res.ok) {
+            throw new Error(`Coach request failed (${res.status})`);
+          }
+          const data = await res.json();
+          const rawKeys = data.weakestKeys || data.weakKeys || data.weakest_keys || data.keys || [];
+          const keys = Array.isArray(rawKeys) ? rawKeys.slice(0, 3) : [];
+          const tip =
+            data.drillTip || data.drill_tip || data.tip || data.advice || data.drill || "";
+
+          el.resCoachKeys.innerHTML = "";
+          if (keys.length) {
+            keys.forEach((item) => {
+              const chip = document.createElement("span");
+              chip.className = "weak-key-chip";
+              const label =
+                typeof item === "string"
+                  ? item
+                  : item && (item.key || item.char || item.label || "");
+              chip.textContent = label === " " ? "spc" : String(label || "?");
+              el.resCoachKeys.appendChild(chip);
+            });
+          } else {
+            el.resCoachKeys.textContent = "none";
+          }
+
+          el.resCoachTip.textContent = tip ? String(tip) : "Keep practicing steady, accurate keystrokes.";
+          el.resCoachStatus.textContent = "";
+          el.resCoachStatus.classList.add("hidden");
+        } catch (_err) {
+          el.resCoachKeys.innerHTML = "";
+          el.resCoachTip.textContent = "";
+          el.resCoachStatus.textContent =
+            "Coach is unavailable right now. You can still retry or start a new test.";
+          el.resCoachStatus.classList.remove("hidden");
+        } finally {
+          el.resCoachBtn.disabled = false;
+          el.resCoachLabel.textContent = "Coach";
+        }
+      });
+    }
     if (el.resLoginBtn) {
       el.resLoginBtn.addEventListener("click", () => {
         if (window.KeyflowAuth) window.KeyflowAuth.openModal("login");

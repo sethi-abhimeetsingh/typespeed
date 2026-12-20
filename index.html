@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en" data-theme="obsidian">
 <head>
   <meta charset="UTF-8" />
@@ -783,5 +783,25 @@
       <p class="auth-guest-note">Guest mode is always available — close anytime to keep typing.</p>
     </div>
   </div>
+<div id="leaderboard-modal" class="hidden" role="dialog" aria-modal="true" aria-label="Leaderboard">
+<div class="leaderboard-card">
+<div class="leaderboard-header">
+  <h2>Leaderboard</h2>
+  <button id="close-leaderboard-btn" type="button">Close</button>
+</div>
+<table>
+  <thead>
+    <tr>
+      <th>#</th>
+      <th>Player</th>
+      <th>WPM</th>
+      <th>Accuracy</th>
+    </tr>
+  </thead>
+  <tbody id="leaderboard-rows"></tbody>
+</table>
+</div>
+</div>
 </body>
 </html>
+

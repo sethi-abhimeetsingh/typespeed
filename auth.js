@@ -671,7 +671,7 @@ window.KeyflowAuth = (() => {
     getUser: () => state.user,
     getUsername: () => state.username
   };
-export async function fetchTopScores(limit = 10) {
+async function fetchTopScores(limit = 10) {
   const client = ctx?.client || window.supabaseClient;
   const { data: scores, error } = await client
     .from("scores")
@@ -693,3 +693,5 @@ export async function fetchTopScores(limit = 10) {
 }
 
 })();
+
+window.fetchTopScores = fetchTopScores;

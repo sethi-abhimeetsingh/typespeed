@@ -671,4 +671,25 @@ window.KeyflowAuth = (() => {
     getUser: () => state.user,
     getUsername: () => state.username
   };
+export async function fetchTopScores(limit = 10) {
+  const client = ctx?.client || window.supabaseClient;
+  const { data: scores, error } = await client
+    .from("scores")
+    .select("user_id, wpm, accuracy, created_at")
+    .order("wpm", { ascending: false })
+    .limit(limit);
+
+  if (error) return { scores: [], profiles: [], error };
+
+  const userIds = [...new Set((scores || []).map((r) => r.user_id).filter(Boolean))];
+  if (userIds.length === 0) return { scores: [], profiles: [], error: null };
+
+  const { data: profiles } = await client
+    .from("profiles")
+    .select("id, username")
+    .in("id", userIds);
+
+  return { scores: scores || [], profiles: profiles || [], error: null };
+}
+
 })();

@@ -1976,53 +1976,107 @@
 
 // Leaderboard modal wiring
 (function initLeaderboardModal() {
-const btn = document.getElementById('leaderboard-btn');
-const modal = document.getElementById('leaderboard-modal');
-const closeBtn = document.getElementById('close-leaderboard-btn');
-const rowsEl = document.getElementById('leaderboard-rows');
-if (!btn || !modal || !rowsEl) return;
+  const btn = document.getElementById('leaderboard-btn');
+  const modal = document.getElementById('leaderboard-modal');
+  const closeBtn = document.getElementById('close-leaderboard-btn');
+  const rowsEl = document.getElementById('leaderboard-rows');
+  if (!btn || !modal || !rowsEl) return;
 
-const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({
-'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-}[c]));
+  const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  }[c]));
 
-async function loadScores() {
-rowsEl.innerHTML = '<tr><td colspan="4">Loading...</td></tr>';
-const client = window.supabaseClient;
-if (!client) {
-  rowsEl.innerHTML = '<tr><td colspan="4">Supabase client not ready.</td></tr>';
-  return;
-}
+  function setStatusRow(message, className) {
+    const cls = className ? ` class="${className}"` : '';
+    rowsEl.innerHTML = `<tr><td colspan="4"${cls}>${esc(message)}</td></tr>`;
+  }
 
-const { data: scores, error } = await client
-  .from('scores')
-  .select('user_id, wpm, accuracy')
-  .order('wpm', { ascending: false })
-  .limit(10);
+  function openModal() {
+    modal.classList.remove('hidden');
+    loadScores();
+  }
 
-if (error) {
-  rowsEl.innerHTML = '<tr><td colspan="4">' + esc(error.message) + '</td></tr>';
-  return;
-}
-if (!scores || !scores.length) {
-  rowsEl.innerHTML = '<tr><td colspan="4">No scores yet.</td></tr>';
-  return;
-}
+  function closeModal() {
+    modal.classList.add('hidden');
+  }
 
-const ids = [...new Set(scores.map((r) => r.user_id).filter(Boolean))];
-const { data: profiles } = await client.from('profiles').select('id, username').in('id', ids);
-const map = new Map((profiles || []).map((p) => [p.id, p.username]));
+  function isPermissionDeniedError(err) {
+    if (!err) return false;
+    const msg = String(err.message || '').toLowerCase();
+    return err.code === '42501' || err.status === 401 || err.status === 403 || msg.includes('permission denied');
+  }
 
-rowsEl.innerHTML = scores.map((r, i) => {
-  const name = map.get(r.user_id) || 'Player';
-  const acc = r.accuracy != null ? Math.round(r.accuracy) + '%' : '-';
-  return '<tr><td>' + (i + 1) + '</td><td>' + esc(name) + '</td><td>' + esc(r.wpm) + '</td><td>' + esc(acc) + '</td></tr>';
-}).join('');
-}
+  async function loadScores() {
+    setStatusRow('Loading leaderboard...', 'leaderboard-status');
+    const client = window.supabaseClient;
+    if (!client) {
+      setStatusRow('Leaderboard is unavailable right now.', 'leaderboard-error');
+      return;
+    }
 
-btn.addEventListener('click', () => {
-modal.classList.remove('hidden');
-loadScores();
-});
-closeBtn?.addEventListener('click', () => modal.classList.add('hidden'));
+    try {
+      const { data: scores, error } = await client
+        .from('scores')
+        .select('user_id, wpm, accuracy')
+        .order('wpm', { ascending: false })
+        .limit(10);
+
+      if (error) {
+        const message = isPermissionDeniedError(error)
+          ? 'Leaderboard read access is not enabled yet (permission denied).'
+          : (error.message || 'Failed to load scores.');
+        setStatusRow(message, 'leaderboard-error');
+        return;
+      }
+
+      if (!scores || !scores.length) {
+        setStatusRow('No scores yet. Complete a test to be first!', 'leaderboard-empty');
+        return;
+      }
+
+      const ids = [...new Set(scores.map((r) => r.user_id).filter(Boolean))];
+      let profileMap = new Map();
+      if (ids.length) {
+        const { data: profiles } = await client
+          .from('profiles')
+          .select('id, username')
+          .in('id', ids);
+        profileMap = new Map((profiles || []).map((p) => [p.id, p.username]));
+      }
+
+      rowsEl.innerHTML = scores.map((r, i) => {
+        const name = profileMap.get(r.user_id) || 'Player';
+        const wpm = r.wpm != null ? Math.round(r.wpm) : '-';
+        const acc = r.accuracy != null ? Math.round(r.accuracy) + '%' : '-';
+        return (
+          '<tr>' +
+          `<td>${i + 1}</td>` +
+          `<td>${esc(name)}</td>` +
+          `<td>${esc(wpm)}</td>` +
+          `<td>${esc(acc)}</td>` +
+          '</tr>'
+        );
+      }).join('');
+    } catch (err) {
+      const message = isPermissionDeniedError(err)
+        ? 'Leaderboard read access is not enabled yet (permission denied).'
+        : (err?.message || 'Failed to load leaderboard.');
+      setStatusRow(message, 'leaderboard-error');
+    }
+  }
+
+  btn.addEventListener('click', openModal);
+  closeBtn?.addEventListener('click', closeModal);
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+      closeModal();
+    }
+  });
 })();

@@ -1973,3 +1973,56 @@
 
   init();
 })();
+
+// Leaderboard modal wiring
+(function initLeaderboardModal() {
+const btn = document.getElementById('leaderboard-btn');
+const modal = document.getElementById('leaderboard-modal');
+const closeBtn = document.getElementById('close-leaderboard-btn');
+const rowsEl = document.getElementById('leaderboard-rows');
+if (!btn || !modal || !rowsEl) return;
+
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({
+'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+}[c]));
+
+async function loadScores() {
+rowsEl.innerHTML = '<tr><td colspan="4">Loading...</td></tr>';
+const client = window.supabaseClient;
+if (!client) {
+  rowsEl.innerHTML = '<tr><td colspan="4">Supabase client not ready.</td></tr>';
+  return;
+}
+
+const { data: scores, error } = await client
+  .from('scores')
+  .select('user_id, wpm, accuracy')
+  .order('wpm', { ascending: false })
+  .limit(10);
+
+if (error) {
+  rowsEl.innerHTML = '<tr><td colspan="4">' + esc(error.message) + '</td></tr>';
+  return;
+}
+if (!scores || !scores.length) {
+  rowsEl.innerHTML = '<tr><td colspan="4">No scores yet.</td></tr>';
+  return;
+}
+
+const ids = [...new Set(scores.map((r) => r.user_id).filter(Boolean))];
+const { data: profiles } = await client.from('profiles').select('id, username').in('id', ids);
+const map = new Map((profiles || []).map((p) => [p.id, p.username]));
+
+rowsEl.innerHTML = scores.map((r, i) => {
+  const name = map.get(r.user_id) || 'Player';
+  const acc = r.accuracy != null ? Math.round(r.accuracy) + '%' : '-';
+  return '<tr><td>' + (i + 1) + '</td><td>' + esc(name) + '</td><td>' + esc(r.wpm) + '</td><td>' + esc(acc) + '</td></tr>';
+}).join('');
+}
+
+btn.addEventListener('click', () => {
+modal.classList.remove('hidden');
+loadScores();
+});
+closeBtn?.addEventListener('click', () => modal.classList.add('hidden'));
+})();
